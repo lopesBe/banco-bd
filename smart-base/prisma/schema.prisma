@@ -30,6 +30,8 @@ enum StatusPedido {
   ENVIADO
   ENTREGUE
   CANCELADO
+  DEVOLVIDO
+  EM_ATRASO
 
   @@map("status_pedido")
 }
@@ -103,17 +105,19 @@ model Fornecedor {
 }
 
 model Produto {
-  id           Int      @id @default(autoincrement())
-  nome         String   @db.VarChar(200)
-  descricao    String?  @db.Text
-  preco        Decimal  @db.Decimal(10, 2)
-  estoque      Int      @default(0)
-  sku          String   @unique @db.VarChar(60)
-  categoriaId  Int?     @map("id_categoria")
-  fornecedorId Int?     @map("id_fornecedor")
-  embedding    Unsupported("vector(384)")?
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+  id            Int      @id @default(autoincrement())
+  nome          String   @db.VarChar(200)
+  descricao     String?  @db.Text
+  preco         Decimal  @db.Decimal(10, 2)
+  custoUnitario Decimal? @map("custo_unitario") @db.Decimal(10, 2)
+  estoque       Int      @default(0)
+  estoqueMinimo Int      @default(10) @map("estoque_minimo")
+  sku           String   @unique @db.VarChar(60)
+  categoriaId   Int?     @map("id_categoria")
+  fornecedorId  Int?     @map("id_fornecedor")
+  embedding     Unsupported("vector(384)")?
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at")
 
   categoria  Categoria?       @relation(fields: [categoriaId], references: [id], onDelete: SetNull)
   fornecedor Fornecedor?      @relation(fields: [fornecedorId], references: [id], onDelete: SetNull)
@@ -124,6 +128,7 @@ model Produto {
   @@index([categoriaId])
   @@index([fornecedorId])
   @@index([nome])
+  @@index([estoque])
   @@index([embedding], map: "produto_embedding_hnsw_idx")
   @@map("produto")
 }
@@ -141,62 +146,80 @@ model CustoProduto {
 }
 
 model Pedido {
-  id        Int          @id @default(autoincrement())
-  usuarioId Int          @map("id_usuario")
-  data      DateTime     @default(now()) @db.Date
-  total     Decimal      @db.Decimal(12, 2)
-  status    StatusPedido @default(PENDENTE)
-  createdAt DateTime     @default(now()) @map("created_at")
-  updatedAt DateTime     @default(now()) @updatedAt @map("updated_at")
+  id            Int          @id @default(autoincrement())
+  usuarioId     Int          @map("id_usuario")
+  data          DateTime     @default(now()) @db.Date
+  total         Decimal      @db.Decimal(12, 2)
+  desconto      Decimal      @default(0) @db.Decimal(10, 2)
+  status        StatusPedido @default(PENDENTE)
+  dataPagamento DateTime?    @map("data_pagamento")
+  prazoEntrega  DateTime?    @map("prazo_entrega") @db.Date
+  dataEntrega   DateTime?    @map("data_entrega")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @default(now()) @updatedAt @map("updated_at")
 
-  usuario Usuario      @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
-  itens   ItemPedido[]
+  usuario  Usuario          @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  itens    ItemPedido[]
+  chamados ChamadoSuporte[]
 
   @@index([usuarioId])
   @@index([data])
+  @@index([status, data])
+  @@index([createdAt])
+  @@index([usuarioId, status, data])
   @@map("pedido")
 }
 
 // Tabela associativa N:N entre Pedido e Produto
 model ItemPedido {
-  id            Int     @id @default(autoincrement())
-  pedidoId      Int     @map("id_pedido")
-  produtoId     Int     @map("id_produto")
+  id            Int      @id @default(autoincrement())
+  pedidoId      Int      @map("id_pedido")
+  produtoId     Int      @map("id_produto")
   quantidade    Int
-  precoUnitario Decimal @map("preco_unitario") @db.Decimal(10, 2)
+  precoUnitario Decimal  @map("preco_unitario") @db.Decimal(10, 2)
+  custoUnitario Decimal? @map("custo_unitario") @db.Decimal(10, 2)
 
   pedido  Pedido  @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
   produto Produto @relation(fields: [produtoId], references: [id], onDelete: Restrict)
 
   @@index([pedidoId])
   @@index([produtoId])
+  @@index([pedidoId, produtoId])
   @@map("item_pedido")
 }
 
 model ChamadoSuporte {
-  id            Int               @id @default(autoincrement())
-  titulo        String            @db.VarChar(250)
-  descricao     String            @db.Text
-  status        StatusChamado     @default(ABERTO)
-  prioridade    PrioridadeChamado @default(MEDIA)
-  solicitanteId Int               @map("id_solicitante")
-  atendenteId   Int?              @map("id_atendente")
-  produtoId     Int?              @map("id_produto")
-  categoriaId   Int?              @map("id_categoria")
-  embedding     Unsupported("vector(384)")?
-  createdAt     DateTime          @default(now()) @map("created_at")
-  updatedAt     DateTime          @default(now()) @updatedAt @map("updated_at")
+  id                 Int               @id @default(autoincrement())
+  titulo             String            @db.VarChar(250)
+  descricao          String            @db.Text
+  status             StatusChamado     @default(ABERTO)
+  prioridade         PrioridadeChamado @default(MEDIA)
+  tema               String?           @db.VarChar(80)
+  solicitanteId      Int               @map("id_solicitante")
+  atendenteId        Int?              @map("id_atendente")
+  produtoId          Int?              @map("id_produto")
+  categoriaId        Int?              @map("id_categoria")
+  pedidoId           Int?              @map("id_pedido")
+  primeiraRespostaEm DateTime?         @map("primeira_resposta_em")
+  resolvidoEm        DateTime?         @map("resolvido_em")
+  embedding          Unsupported("vector(384)")?
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @default(now()) @updatedAt @map("updated_at")
 
   solicitante Usuario    @relation("ChamadoSolicitante", fields: [solicitanteId], references: [id], onDelete: Cascade)
   atendente   Usuario?   @relation("ChamadoAtendente", fields: [atendenteId], references: [id], onDelete: SetNull)
   produto     Produto?   @relation(fields: [produtoId], references: [id], onDelete: SetNull)
   categoria   Categoria? @relation(fields: [categoriaId], references: [id], onDelete: SetNull)
+  pedido      Pedido?    @relation(fields: [pedidoId], references: [id], onDelete: SetNull)
 
   @@index([status, prioridade])
   @@index([solicitanteId])
   @@index([atendenteId])
   @@index([produtoId])
   @@index([categoriaId])
+  @@index([pedidoId])
+  @@index([createdAt, status])
+  @@index([tema])
   @@index([embedding], map: "chamado_suporte_embedding_hnsw_idx")
   @@map("chamado_suporte")
 }

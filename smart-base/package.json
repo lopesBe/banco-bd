@@ -5,6 +5,7 @@
   "main": "src/busca-semantica.js",
   "scripts": {
     "migrate": "prisma migrate dev",
+    "migrate:deploy": "prisma migrate deploy && prisma generate",
     "seed": "node src/seed.js",
     "embeddings": "node src/gerar-embeddings.js",
     "busca": "node src/busca-semantica.js",
