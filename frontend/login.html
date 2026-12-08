@@ -3,77 +3,190 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestão Loja - Login</title>
+    <title>Gestão Loja — Entrar ou Criar Conta</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="theme.css?v=8">
+    <link rel="stylesheet" href="store.css?v=8">
 </head>
-<body class="login-page">
-    <main class="login-wrapper">
-        <section class="card login-card">
-            <div class="login-cabecalho">
-                <span class="marca-icone login-icone"><i class="fa-solid fa-store"></i></span>
-                <div>
-                    <span class="eyebrow">Acesso ao sistema</span>
-                    <h1>Gestão Loja</h1>
-                    <p>Entre com sua conta de cliente ou administrador</p>
+<body class="auth-body">
+    <main class="auth-split">
+        <aside class="auth-brand-col" aria-label="Apresentação da loja">
+            <div class="brand-link login-brand-animate">
+                <span class="brand-mark"><i class="fa-solid fa-bolt"></i></span>
+                <div class="brand-text">
+                    <strong>Gestão Loja</strong>
+                    <span>Eletrônicos &amp; Tecnologia</span>
                 </div>
             </div>
 
-            <div id="mensagem-login" class="mensagem oculto"></div>
+            <div>
+                <h1 class="auth-slogan login-brand-animate">Tecnologia de ponta com compra rápida e segura.</h1>
+                <p class="auth-lead login-brand-animate">
+                    Acesse sua conta para acompanhar pedidos, montar seu carrinho e aproveitar ofertas exclusivas da loja.
+                </p>
 
-            <form id="form-login" class="form-registro login-form">
-                <div class="campo">
-                    <label for="login-usuario">Usuário</label>
-                    <div class="campo-busca">
-                        <i class="fa-solid fa-user"></i>
-                        <input id="login-usuario" type="text" placeholder="teste ou admin" autocomplete="username" required>
+                <div class="auth-benefits">
+                    <div class="auth-benefit-item login-brand-animate">
+                        <i class="fa-solid fa-truck-fast" aria-hidden="true"></i>
+                        <div>
+                            <strong>Frete rápido para todo o Brasil</strong>
+                            <span>Envio ágil com rastreio atualizado do seu pedido.</span>
+                        </div>
+                    </div>
+                    <div class="auth-benefit-item login-brand-animate">
+                        <i class="fa-solid fa-award" aria-hidden="true"></i>
+                        <div>
+                            <strong>Garantia de 12 meses</strong>
+                            <span>Produtos originais com nota fiscal e suporte dedicado.</span>
+                        </div>
+                    </div>
+                    <div class="auth-benefit-item login-brand-animate">
+                        <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                        <div>
+                            <strong>Compra 100% segura</strong>
+                            <span>Seus dados protegidos e checkout transparente.</span>
+                        </div>
                     </div>
                 </div>
-
-                <div class="campo">
-                    <label for="login-senha">Senha</label>
-                    <div class="campo-busca">
-                        <i class="fa-solid fa-lock"></i>
-                        <input id="login-senha" type="password" placeholder="Digite sua senha" autocomplete="current-password" required>
-                    </div>
-                </div>
-
-                <button id="btn-entrar" class="btn btn-primario login-btn" type="submit">
-                    <i class="fa-solid fa-right-to-bracket"></i>
-                    Entrar
-                </button>
-            </form>
-
-            <div class="login-divisor">
-                <span>Contas disponíveis (clique para preencher)</span>
             </div>
 
-            <div class="login-contas">
-                <button type="button" class="conta-card" data-usuario="teste" data-senha="teste123">
-                    <div class="conta-icone cliente"><i class="fa-solid fa-bag-shopping"></i></div>
-                    <div class="conta-info">
-                        <strong>Usuário de Teste</strong>
-                        <span>Perfil: Cliente (Loja)</span>
-                        <code>teste / teste123</code>
-                    </div>
-                </button>
+            <p class="login-brand-animate" style="margin:0; font-size:13px; color: var(--on-navy-muted);">
+                &copy; 2026 Gestão Loja — Smart-Base Eletrônicos
+            </p>
+        </aside>
 
-                <button type="button" class="conta-card" data-usuario="admin" data-senha="admin123">
-                    <div class="conta-icone admin"><i class="fa-solid fa-user-shield"></i></div>
-                    <div class="conta-info">
-                        <strong>Administrador</strong>
-                        <span>Perfil: Admin (Painel + Loja)</span>
-                        <code>admin / admin123</code>
+        <section class="auth-form-col" aria-label="Autenticação">
+            <div class="auth-card login-form-card">
+                <div id="auth-main-content">
+                    <div class="auth-tabs" role="tablist" aria-label="Modo de acesso">
+                        <button id="tab-login" class="auth-tab-btn active" type="button" role="tab" aria-selected="true">
+                            Entrar
+                        </button>
+                        <button id="tab-cadastro" class="auth-tab-btn" type="button" role="tab" aria-selected="false">
+                            Criar conta
+                        </button>
                     </div>
-                </button>
+
+                    <div id="mensagem-login" class="store-alert oculto" role="status" aria-live="polite">
+                        <div id="lottie-login-erro" class="lottie-box-sm oculto"></div>
+                        <span id="mensagem-login-texto"></span>
+                    </div>
+
+                    <!-- Formulário de Login -->
+                    <form id="form-login" class="field-group" style="gap: 16px;" novalidate>
+                        <div class="field-group">
+                            <label for="login-usuario">Usuário ou E-mail</label>
+                            <div class="input-wrap">
+                                <i class="fa-solid fa-user" aria-hidden="true"></i>
+                                <input id="login-usuario" class="field-control" type="text" placeholder="teste, admin ou seu@email.com" autocomplete="username" required>
+                            </div>
+                            <span id="erro-login-usuario" class="field-error-text oculto"></span>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="login-senha">Senha</label>
+                            <div class="input-wrap has-toggle">
+                                <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                                <input id="login-senha" class="field-control" type="password" placeholder="Digite sua senha" autocomplete="current-password" required>
+                                <button type="button" class="toggle-password-btn" data-toggle-target="login-senha" aria-label="Mostrar ou ocultar senha">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
+                            <span id="erro-login-senha" class="field-error-text oculto"></span>
+                        </div>
+
+                        <div class="auth-meta-row">
+                            <button id="btn-esqueci-senha" class="forgot-link" type="button">
+                                Esqueci minha senha
+                            </button>
+                        </div>
+
+                        <button id="btn-entrar" class="btn-coral" type="submit" style="width:100%;">
+                            <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+                            Entrar
+                        </button>
+                    </form>
+
+                    <!-- Formulário de Cadastro -->
+                    <form id="form-cadastro" class="field-group oculto" style="gap: 14px;" novalidate>
+                        <div class="field-group">
+                            <label for="cad-nome">Nome completo</label>
+                            <div class="input-wrap">
+                                <i class="fa-solid fa-id-card" aria-hidden="true"></i>
+                                <input id="cad-nome" class="field-control" type="text" placeholder="Seu nome completo" autocomplete="name" required>
+                            </div>
+                            <span id="erro-cad-nome" class="field-error-text oculto"></span>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="cad-email">E-mail</label>
+                            <div class="input-wrap">
+                                <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                                <input id="cad-email" class="field-control" type="email" placeholder="seu@email.com" autocomplete="email" required>
+                            </div>
+                            <span id="erro-cad-email" class="field-error-text oculto"></span>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="cad-cidade">Cidade</label>
+                            <div class="input-wrap">
+                                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                                <input id="cad-cidade" class="field-control" type="text" placeholder="Sua cidade" autocomplete="address-level2" required>
+                            </div>
+                            <span id="erro-cad-cidade" class="field-error-text oculto"></span>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="cad-senha">Senha</label>
+                            <div class="input-wrap has-toggle">
+                                <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                                <input id="cad-senha" class="field-control" type="password" placeholder="Mínimo 4 caracteres" autocomplete="new-password" required>
+                                <button type="button" class="toggle-password-btn" data-toggle-target="cad-senha" aria-label="Mostrar ou ocultar senha">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
+                            <span id="erro-cad-senha" class="field-error-text oculto"></span>
+                        </div>
+
+                        <button id="btn-cadastrar" class="btn-coral" type="submit" style="width:100%; margin-top:4px;">
+                            <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+                            Criar conta
+                        </button>
+                    </form>
+
+                    <div class="demo-accounts">
+                        <span class="demo-accounts-title">Contas de acesso rápido</span>
+                        <div class="demo-accounts-grid">
+                            <button type="button" class="conta-card" data-usuario="teste" data-senha="teste123">
+                                <strong>Usuário de Teste</strong>
+                                <span>Cliente (Loja)</span>
+                                <code>teste / teste123</code>
+                            </button>
+                            <button type="button" class="conta-card" data-usuario="admin" data-senha="admin123">
+                                <strong>Administrador</strong>
+                                <span>Admin + Loja</span>
+                                <code>admin / admin123</code>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Overlay de Sucesso Lottie -->
+                <div id="auth-success-state" class="auth-success-overlay oculto">
+                    <div id="lottie-login-sucesso" class="lottie-box-lg"></div>
+                    <h2 id="auth-success-title">Acesso confirmado!</h2>
+                    <p id="auth-success-desc" style="margin:0; color: var(--text-secondary);">Redirecionando para a loja...</p>
+                </div>
             </div>
         </section>
     </main>
 
-    <script src="login.js?v=7"></script>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="assets/vendor/lottie.min.js"></script>
+    <script src="motion.js?v=8"></script>
+    <script src="login.js?v=8"></script>
 </body>
 </html>
-

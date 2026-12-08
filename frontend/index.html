@@ -3,138 +3,387 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestão Loja</title>
+    <title>Gestão Loja — Eletrônicos e Tecnologia</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="theme.css?v=8">
+    <link rel="stylesheet" href="store.css?v=8">
 </head>
-<body class="loja-page">
-    <header class="loja-topo">
-        <div class="loja-marca">
-            <span class="marca-icone"><i class="fa-solid fa-store"></i></span>
-            <div>
-                <h1>Gestão Loja</h1>
-                <p>Produtos disponíveis para compra</p>
+<body class="store-body">
+    <!-- Header Fixo -->
+    <header class="store-header">
+        <div class="header-inner">
+            <a href="#topo" class="brand-link">
+                <span class="brand-mark"><i class="fa-solid fa-bolt" aria-hidden="true"></i></span>
+                <div class="brand-text">
+                    <strong>Gestão Loja</strong>
+                    <span>Eletrônicos &amp; Tecnologia</span>
+                </div>
+            </a>
+
+            <div class="header-search" role="search">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input id="busca-produtos" type="search" placeholder="Buscar smartphones, notebooks, monitores..." aria-label="Buscar produtos">
+                <button id="btn-limpar-busca" class="search-clear-btn oculto" type="button" aria-label="Limpar busca">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
-        </div>
-        <div class="topo-acoes">
-            <span id="usuario-logado-badge" class="usuario-badge oculto"></span>
-            <button id="btn-admin" class="btn btn-secundario" type="button">
-                <i class="fa-solid fa-lock"></i>
-                Área Administrativa
-            </button>
-            <button id="btn-sair" class="btn btn-texto" type="button">
-                <i class="fa-solid fa-right-from-bracket"></i>
-                Sair
-            </button>
+
+            <div class="header-actions">
+                <button id="btn-perfil" class="btn-ghost-light" type="button" aria-label="Minha conta">
+                    <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
+                    <span id="usuario-logado-nome" class="btn-label">Conta</span>
+                </button>
+                <button id="btn-admin" class="btn-ghost-light" type="button" aria-label="Área Administrativa">
+                    <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                    <span class="btn-label">Admin</span>
+                </button>
+                <button id="btn-abrir-carrinho" class="cart-trigger" type="button" aria-label="Abrir carrinho de compras">
+                    <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                    <span class="btn-label">Carrinho</span>
+                    <span id="header-cart-count" class="cart-badge">0</span>
+                </button>
+            </div>
         </div>
     </header>
 
-        <section class="loja-hero">
-        <div class="loja-hero-texto">
-            <span class="eyebrow">Compra rápida e simples</span>
-            <h2>Equipamentos para sua rotina, com pedido direto no sistema</h2>
-            <p>Escolha os produtos, revise o carrinho e finalize a compra com cadastro automático do cliente.</p>
-            <div class="hero-selos" aria-label="Destaques da loja">
-                <span><i class="fa-solid fa-bolt"></i> Pedido instantâneo</span>
-                <span><i class="fa-solid fa-shield-halved"></i> Registro seguro</span>
-                <span><i class="fa-solid fa-boxes-stacked"></i> Estoque conectado</span>
-            </div>
-        </div>
-        <div class="loja-hero-visual" aria-hidden="true">
-            <div class="hero-produto hero-produto-principal">
-                <i class="fa-solid fa-laptop"></i>
-                <strong>Notebook Pro</strong>
-                <span>R$ 3500.00</span>
-            </div>
-            <div class="hero-produto hero-produto-menor">
-                <i class="fa-solid fa-computer-mouse"></i>
-                <strong>Mouse</strong>
-            </div>
-            <div class="hero-produto hero-produto-menor destaque">
-                <i class="fa-solid fa-display"></i>
-                <strong>Monitor</strong>
-            </div>
-            <div class="loja-hero-metricas">
-                <div><strong id="hero-total-produtos">0</strong><span>produtos</span></div>
-                <div><strong>24h</strong><span>registro de pedidos</span></div>
-            </div>
-        </div>
-    </section>
-    <section class="loja-beneficios" aria-label="Benefícios da compra">
-        <div>
-            <i class="fa-solid fa-cart-shopping"></i>
-            <span>Compra simples</span>
-        </div>
-        <div>
-            <i class="fa-solid fa-receipt"></i>
-            <span>Pedido registrado</span>
-        </div>
-        <div>
-            <i class="fa-solid fa-user-check"></i>
-            <span>Cadastro automático</span>
-        </div>
-        <div>
-            <i class="fa-solid fa-database"></i>
-            <span>Conectado ao estoque</span>
-        </div>
-    </section>
-    <main class="loja-container">
-        <section class="card loja-vitrine">
-            <div class="card-topo">
-                <div>
-                    <span class="eyebrow">Loja</span>
-                    <h2>Vitrine de Produtos</h2>
+    <main id="topo" class="store-main">
+        <!-- Hero Banner -->
+        <section class="hero-banner" aria-label="Destaques da loja">
+            <div class="hero-content">
+                <span class="hero-eyebrow hero-animate">
+                    <i class="fa-solid fa-sparkles" aria-hidden="true"></i>
+                    Coleção Smart-Base 2026
+                </span>
+                <h1 class="hero-animate">Tecnologia de alto desempenho para o seu dia a dia</h1>
+                <p class="hero-animate">
+                    Explore smartphones, notebooks, monitores e acessórios originais com envio ágil, garantia oficial e checkout transparente.
+                </p>
+                <div class="hero-cta-row hero-animate">
+                    <a href="#vitrine" class="btn-coral">
+                        <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+                        Explorar catálogo
+                    </a>
+                    <a href="#destaques" class="btn-ghost-light">
+                        Ver ofertas do dia
+                    </a>
                 </div>
-                <span id="total-produtos" class="contador">0 produtos</span>
-            </div>
-            <div class="vitrine-toolbar">
-                <div class="campo-busca vitrine-busca">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input id="busca-produtos" type="text" placeholder="Buscar produto...">
+                <div class="hero-metrics hero-animate">
+                    <div class="hero-metric">
+                        <strong id="hero-total-produtos">0</strong>
+                        <span>produtos em catálogo</span>
+                    </div>
+                    <div class="hero-metric">
+                        <strong>12x</strong>
+                        <span>sem juros no cartão</span>
+                    </div>
+                    <div class="hero-metric">
+                        <strong>12 meses</strong>
+                        <span>de garantia oficial</span>
+                    </div>
                 </div>
-                <span class="vitrine-ajuda"><i class="fa-solid fa-circle-info"></i> Clique em Adicionar para montar seu carrinho</span>
             </div>
-            <div id="mensagem-loja" class="mensagem oculto"></div>
-            <div id="lista-produtos" class="produtos-grid"></div>
+
+            <div class="hero-showcase hero-animate" aria-hidden="true">
+                <div class="showcase-tile featured">
+                    <div>
+                        <strong>Notebooks &amp; Estações</strong>
+                        <span>Desempenho para trabalho e jogos</span>
+                    </div>
+                    <i class="fa-solid fa-laptop"></i>
+                </div>
+                <div class="showcase-tile">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                    <strong>Smartphones</strong>
+                    <span>5G e câmeras avançadas</span>
+                </div>
+                <div class="showcase-tile">
+                    <i class="fa-solid fa-headphones"></i>
+                    <strong>Áudio &amp; Games</strong>
+                    <span>Imersão total</span>
+                </div>
+            </div>
         </section>
 
-        <aside class="card carrinho-card">
-            <div class="card-topo">
-                <h3>Carrinho</h3>
-                <span id="total-carrinho" class="contador">R$ 0.00</span>
+        <!-- Seção Destaques (Mais vendidos / Lançamentos / Ofertas) -->
+        <section id="destaques" class="reveal-section" aria-label="Coleções em destaque">
+            <div class="section-header">
+                <div>
+                    <span class="section-eyebrow">Curadoria</span>
+                    <h2>Destaques da Loja</h2>
+                </div>
+                <div class="showcase-tabs" role="tablist" aria-label="Coleções">
+                    <button class="tab-pill active" type="button" data-colecao="ofertas" role="tab" aria-selected="true">Ofertas</button>
+                    <button class="tab-pill" type="button" data-colecao="mais-vendidos" role="tab" aria-selected="false">Mais vendidos</button>
+                    <button class="tab-pill" type="button" data-colecao="lancamentos" role="tab" aria-selected="false">Lançamentos</button>
+                </div>
             </div>
-            <div id="itens-carrinho" class="carrinho-lista"></div>
+            <div id="grid-destaques" class="produtos-grid"></div>
+        </section>
 
-            <form id="form-checkout" class="form-registro checkout-form">
-                <div class="campo">
-                    <label for="cliente-nome">Nome</label>
-                    <input id="cliente-nome" type="text" placeholder="Seu nome">
+        <!-- Vitrine Completa com Categorias -->
+        <section id="vitrine" class="reveal-section" aria-label="Vitrine de produtos">
+            <div class="section-header">
+                <div>
+                    <span class="section-eyebrow">Catálogo completo</span>
+                    <h2>Vitrine de Produtos</h2>
                 </div>
-                <div class="campo">
-                    <label for="cliente-email">Email</label>
-                    <input id="cliente-email" type="email" placeholder="seu@email.com">
-                </div>
-                <div class="campo">
-                    <label for="cliente-cidade">Cidade</label>
-                    <input id="cliente-cidade" type="text" placeholder="Sua cidade">
-                </div>
-                <button id="btn-finalizar" class="btn btn-primario" type="button">
-                    <i class="fa-solid fa-check"></i>
-                    Finalizar Compra
+                <span id="total-produtos" class="section-meta">0 produtos</span>
+            </div>
+
+            <div id="categorias-chips" class="categories-bar" style="margin-bottom: 20px;" aria-label="Filtrar por categoria">
+                <button class="category-chip active" type="button" data-categoria="todos">Todos</button>
+                <button class="category-chip" type="button" data-categoria="smartphones">Smartphones</button>
+                <button class="category-chip" type="button" data-categoria="notebooks">Notebooks &amp; PCs</button>
+                <button class="category-chip" type="button" data-categoria="tvs">TVs &amp; Monitores</button>
+                <button class="category-chip" type="button" data-categoria="audio">Áudio &amp; Games</button>
+                <button class="category-chip" type="button" data-categoria="acessorios">Acessórios &amp; Casa</button>
+            </div>
+
+            <div id="mensagem-loja" class="store-alert oculto" role="status" aria-live="polite">
+                <div id="lottie-loja-status" class="lottie-box-sm oculto"></div>
+                <span id="mensagem-loja-texto"></span>
+            </div>
+
+            <div id="lista-produtos" class="produtos-grid"></div>
+
+            <div id="wrap-carregar-mais" class="load-more-wrap oculto">
+                <button id="btn-carregar-mais" class="btn-navy-outline" type="button">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    Carregar mais produtos
                 </button>
-            </form>
-        </aside>
+            </div>
+        </section>
     </main>
 
-    <script src="loja.js?v=7"></script>
+    <!-- Footer Institucional -->
+    <footer class="store-footer">
+        <div class="footer-inner">
+            <div class="footer-col">
+                <h3>Gestão Loja — Smart-Base</h3>
+                <p>Loja especializada em eletrônicos, periféricos e equipamentos de tecnologia com atendimento transparente e garantia oficial.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Institucional</h4>
+                <ul>
+                    <li><a href="#destaques">Ofertas da semana</a></li>
+                    <li><a href="#vitrine">Catálogo de produtos</a></li>
+                    <li>Política de trocas e garantia</li>
+                    <li>Privacidade e segurança</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Formas de pagamento</h4>
+                <div class="payment-pills">
+                    <span class="payment-pill">Pix</span>
+                    <span class="payment-pill">Cartão até 12x</span>
+                    <span class="payment-pill">Boleto</span>
+                    <span class="payment-pill">Débito</span>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Atendimento</h4>
+                <ul>
+                    <li><i class="fa-solid fa-envelope" aria-hidden="true"></i> suporte@smartbase.com.br</li>
+                    <li><i class="fa-solid fa-phone" aria-hidden="true"></i> (49) 3220-0000</li>
+                    <li><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Lages — SC</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 Gestão Loja. Todos os direitos reservados.</span>
+            <span>Compra protegida — Conexão PostgreSQL</span>
+        </div>
+    </footer>
+
+    <!-- Toast de feedback ao adicionar item -->
+    <div id="cart-toast" class="cart-toast oculto" role="status" aria-live="polite">
+        <div id="lottie-cart-add" class="lottie-box-sm"></div>
+        <div>
+            <strong id="toast-titulo">Adicionado ao carrinho!</strong>
+            <span id="toast-subtitulo"></span>
+        </div>
+    </div>
+
+    <!-- Drawer Carrinho & Checkout -->
+    <div id="drawer-carrinho-backdrop" class="backdrop oculto" aria-hidden="true">
+        <aside id="drawer-carrinho-panel" class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="titulo-drawer-carrinho">
+            <div class="panel-header">
+                <div>
+                    <h2 id="titulo-drawer-carrinho" style="font-size:20px;">Seu Carrinho</h2>
+                    <span id="drawer-subtitulo" style="font-size:13px; color: var(--text-secondary);">Revise seus itens para finalizar</span>
+                </div>
+                <button id="btn-fechar-carrinho" class="close-btn" type="button" aria-label="Fechar carrinho">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="checkout-steps" aria-label="Etapas da compra">
+                <div id="step-1" class="step-pill active">1. Carrinho</div>
+                <div id="step-2" class="step-pill">2. Entrega</div>
+                <div id="step-3" class="step-pill">3. Confirmação</div>
+            </div>
+
+            <div class="drawer-body">
+                <!-- Etapa 1: Lista de itens -->
+                <div id="etapa-carrinho" class="field-group" style="gap: 12px;">
+                    <div id="itens-carrinho" class="field-group" style="gap: 10px;"></div>
+                </div>
+
+                <!-- Etapa 2: Dados do Cliente / Entrega -->
+                <form id="form-checkout" class="field-group oculto" style="gap: 14px;" novalidate>
+                    <div class="field-group">
+                        <label for="cliente-nome">Nome completo</label>
+                        <input id="cliente-nome" class="field-control" type="text" placeholder="Seu nome" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="cliente-email">E-mail</label>
+                        <input id="cliente-email" class="field-control" type="email" placeholder="seu@email.com" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="cliente-cidade">Cidade de entrega</label>
+                        <input id="cliente-cidade" class="field-control" type="text" placeholder="Sua cidade" required>
+                    </div>
+                </form>
+
+                <!-- Etapa 3: Loading / Sucesso / Erro -->
+                <div id="etapa-status" class="empty-state oculto">
+                    <div id="lottie-checkout-status" class="lottie-box-lg"></div>
+                    <h3 id="checkout-status-titulo">Processando pedido...</h3>
+                    <p id="checkout-status-desc">Aguarde enquanto registramos sua compra.</p>
+                    <button id="btn-novo-pedido" class="btn-coral oculto" type="button">Continuar comprando</button>
+                </div>
+
+                <!-- Resumo do Pedido sempre visível quando há itens -->
+                <div id="resumo-pedido-box" class="summary-box">
+                    <div class="summary-line">
+                        <span>Subtotal</span>
+                        <span id="resumo-subtotal">R$ 0.00</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Frete</span>
+                        <span>Grátis</span>
+                    </div>
+                    <div class="summary-line total">
+                        <span>Total</span>
+                        <span id="total-carrinho">R$ 0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="drawer-footer-acoes" class="drawer-footer">
+                <button id="btn-ir-entrega" class="btn-coral" type="button" style="width:100%;">
+                    Continuar para entrega
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </button>
+                <div id="acoes-etapa-2" class="oculto" style="display:grid; grid-template-columns: auto 1fr; gap:10px;">
+                    <button id="btn-voltar-carrinho" class="btn-navy-outline" type="button">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                        Voltar
+                    </button>
+                    <button id="btn-finalizar" class="btn-coral" type="button">
+                        <i class="fa-solid fa-check" aria-hidden="true"></i>
+                        Finalizar Compra
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Modal Detalhe do Produto -->
+    <div id="modal-produto-backdrop" class="backdrop center oculto" aria-hidden="true">
+        <div id="modal-produto-panel" class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="detalhe-nome">
+            <div class="modal-header">
+                <div>
+                    <span id="detalhe-categoria" class="section-eyebrow">Categoria</span>
+                    <h2 id="detalhe-nome" style="font-size:24px;">Produto</h2>
+                </div>
+                <button id="btn-fechar-produto" class="close-btn" type="button" aria-label="Fechar detalhes">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="product-detail-grid">
+                <div>
+                    <div id="detalhe-galeria-principal" class="gallery-main">
+                        <i id="detalhe-icone-principal" class="fa-solid fa-box"></i>
+                    </div>
+                    <div class="gallery-thumbs" id="detalhe-miniaturas">
+                        <button type="button" class="gallery-thumb active" data-view="principal" aria-label="Visão frontal"><i class="fa-solid fa-laptop"></i></button>
+                        <button type="button" class="gallery-thumb" data-view="angulo" aria-label="Visão em ângulo"><i class="fa-solid fa-cube"></i></button>
+                        <button type="button" class="gallery-thumb" data-view="caixa" aria-label="Itens inclusos"><i class="fa-solid fa-box-open"></i></button>
+                    </div>
+                </div>
+
+                <div class="field-group" style="gap: 14px; align-content: start;">
+                    <span id="detalhe-estoque-selo" class="stock-badge ok" style="position:static; width:fit-content;">Em estoque</span>
+                    <div>
+                        <span id="detalhe-preco-antigo" class="price-old oculto"></span>
+                        <div id="detalhe-preco" class="price-current" style="font-size:32px;">R$ 0.00</div>
+                        <span id="detalhe-parcelas" class="price-installments">Em até 12x sem juros</span>
+                    </div>
+                    <p id="detalhe-resumo" style="margin:0; color: var(--text-secondary);">
+                        Equipamento original com garantia oficial e envio rápido para todo o país.
+                    </p>
+                    <button id="btn-detalhe-adicionar" class="btn-coral" type="button" style="width:100%; min-height:52px; font-size:16px;">
+                        <i class="fa-solid fa-cart-plus" aria-hidden="true"></i>
+                        Adicionar ao carrinho
+                    </button>
+                </div>
+            </div>
+
+            <div class="detail-tabs">
+                <div class="detail-tab-buttons" role="tablist">
+                    <button id="tab-desc" class="tab-pill active" type="button" role="tab" aria-selected="true">Descrição</button>
+                    <button id="tab-specs" class="tab-pill" type="button" role="tab" aria-selected="false">Especificações</button>
+                </div>
+                <div id="conteudo-tab-desc">
+                    <p id="detalhe-descricao-longa" style="margin:0; color: var(--text-secondary);"></p>
+                </div>
+                <div id="conteudo-tab-specs" class="oculto">
+                    <ul id="detalhe-specs-lista" class="spec-list"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Perfil da Conta -->
+    <div id="modal-perfil-backdrop" class="backdrop center oculto" aria-hidden="true">
+        <div id="modal-perfil-panel" class="modal-panel narrow" role="dialog" aria-modal="true" aria-labelledby="titulo-perfil">
+            <div class="modal-header">
+                <div>
+                    <span class="section-eyebrow">Minha conta</span>
+                    <h2 id="titulo-perfil" style="font-size:22px;">Perfil do Usuário</h2>
+                </div>
+                <button id="btn-fechar-perfil" class="close-btn" type="button" aria-label="Fechar perfil">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="summary-box" style="margin-bottom:18px;">
+                <div class="summary-line"><span>Nome</span><strong id="perfil-nome">—</strong></div>
+                <div class="summary-line"><span>E-mail</span><strong id="perfil-email">—</strong></div>
+                <div class="summary-line"><span>Cidade</span><strong id="perfil-cidade">—</strong></div>
+                <div class="summary-line"><span>Perfil</span><strong id="perfil-papel">—</strong></div>
+            </div>
+            <div style="display:grid; gap:10px;">
+                <button id="btn-perfil-admin" class="btn-navy-outline oculto" type="button">
+                    <i class="fa-solid fa-gauge-high" aria-hidden="true"></i>
+                    Ir para Painel Administrativo
+                </button>
+                <button id="btn-sair" class="btn-coral" type="button">
+                    <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                    Sair da conta
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="assets/vendor/ScrollTrigger.min.js"></script>
+    <script src="assets/vendor/lottie.min.js"></script>
+    <script src="motion.js?v=8"></script>
+    <script src="loja.js?v=8"></script>
 </body>
 </html>
-
-
-
-
-
-

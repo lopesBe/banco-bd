@@ -1,4 +1,4 @@
-// Configuração do Prisma CLI.
+y// Configuração do Prisma CLI.
 // O .env fica na RAIZ do repositório (compartilhado com docker-compose e Java),
 // então carregamos explicitamente ../.env (e, se existir, smart-base/.env).
 const path = require('path');
