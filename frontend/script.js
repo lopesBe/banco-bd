@@ -1,109 +1,121 @@
 const API_BASE = 'http://localhost:7000/api';
+const ITENS_POR_PAGINA = 20;
 
 const tabelas = {
     cliente: {
-        titulo: 'Cliente',
+        titulo: 'Cadastro de Clientes',
         rota: 'cliente',
-        icone: 'fa-user',
+        ancora: 'crud-anchor-cliente',
         busca: ['nome', 'email', 'cidade'],
         campos: [
             { nome: 'id', rotulo: 'ID', readonly: true },
-            { nome: 'nome', rotulo: 'Nome' },
-            { nome: 'email', rotulo: 'Email' },
-            { nome: 'cidade', rotulo: 'Cidade' },
-            { nome: 'dataCadastro', rotulo: 'Data Cadastro (yyyy-MM-dd)' },
+            { nome: 'nome', rotulo: 'Nome Completo', obrigatorio: true },
+            { nome: 'email', rotulo: 'E-mail', tipo: 'email', obrigatorio: true },
+            { nome: 'cidade', rotulo: 'Cidade', obrigatorio: true },
+            { nome: 'dataCadastro', rotulo: 'Data Cadastro (yyyy-MM-dd)', readonly: true },
         ],
     },
     produto: {
-        titulo: 'Produto',
+        titulo: 'Catálogo de Produtos',
         rota: 'produto',
-        icone: 'fa-box',
-        busca: ['nome', 'preco', 'idFornecedor'],
+        ancora: 'crud-anchor-produto',
+        busca: ['sku', 'nome', 'categoriaNome', 'preco'],
         campos: [
             { nome: 'id', rotulo: 'ID', readonly: true },
-            { nome: 'nome', rotulo: 'Nome' },
-            { nome: 'preco', rotulo: 'Preco' },
+            { nome: 'sku', rotulo: 'SKU', readonly: true },
+            { nome: 'nome', rotulo: 'Nome do Produto', obrigatorio: true },
+            { nome: 'preco', rotulo: 'Preço de Venda (R$)', obrigatorio: true, numerico: true },
+            { nome: 'custoUnitario', rotulo: 'Custo Unitário (R$)', numerico: true },
+            { nome: 'estoque', rotulo: 'Estoque Atual', numerico: true },
+            { nome: 'estoqueMinimo', rotulo: 'Estoque Mínimo', numerico: true },
+            { nome: 'idCategoria', rotulo: 'Subcategoria', tipo: 'select', fonte: 'categorias' },
             { nome: 'idFornecedor', rotulo: 'Fornecedor', tipo: 'select', fonte: 'fornecedores' },
         ],
         render: {
-            idFornecedor: (registro) => nomePorId(dadosApoio.fornecedores, registro.idFornecedor),
+            preco: (r) => `R$ ${formatarMoeda(r.preco)}`,
+            custoUnitario: (r) => r.custoUnitario != null ? `R$ ${formatarMoeda(r.custoUnitario)}` : '-',
+            idCategoria: (r) => r.categoriaNome || nomePorId(dadosApoio.categorias, r.idCategoria),
+            idFornecedor: (r) => nomePorId(dadosApoio.fornecedores, r.idFornecedor),
         },
     },
     fornecedor: {
-        titulo: 'Fornecedor',
+        titulo: 'Fornecedores Homologados',
         rota: 'fornecedor',
-        icone: 'fa-truck-field',
+        ancora: 'crud-anchor-fornecedor',
         busca: ['nome', 'cnpj', 'cidade'],
         campos: [
             { nome: 'id', rotulo: 'ID', readonly: true },
-            { nome: 'nome', rotulo: 'Nome' },
-            { nome: 'cnpj', rotulo: 'CNPJ' },
-            { nome: 'cidade', rotulo: 'Cidade' },
+            { nome: 'nome', rotulo: 'Razão / Fantasia', obrigatorio: true },
+            { nome: 'cnpj', rotulo: 'CNPJ', obrigatorio: true },
+            { nome: 'cidade', rotulo: 'Cidade', obrigatorio: true },
         ],
     },
     custo_produto: {
-        titulo: 'Custo Produto',
+        titulo: 'Histórico de Custos de Aquisição',
         rota: 'custo_produto',
-        icone: 'fa-coins',
+        ancora: 'crud-anchor-custo_produto',
         busca: ['idProduto', 'custo', 'dataAtualizacao'],
         campos: [
             { nome: 'id', rotulo: 'ID', readonly: true },
-            { nome: 'idProduto', rotulo: 'Produto', tipo: 'select', fonte: 'produtos' },
-            { nome: 'custo', rotulo: 'Custo' },
-            { nome: 'dataAtualizacao', rotulo: 'Data Atualizacao (yyyy-MM-dd)' },
+            { nome: 'idProduto', rotulo: 'Produto', tipo: 'select', fonte: 'produtos', obrigatorio: true },
+            { nome: 'custo', rotulo: 'Custo (R$)', obrigatorio: true, numerico: true },
+            { nome: 'dataAtualizacao', rotulo: 'Data Atualização (yyyy-MM-dd)', obrigatorio: true },
         ],
         render: {
-            idProduto: (registro) => nomePorId(dadosApoio.produtos, registro.idProduto),
-        },
-    },
-    item_pedido: {
-        titulo: 'Item Pedido',
-        rota: 'item_pedido',
-        icone: 'fa-list-check',
-        somenteConsulta: true,
-        busca: ['idPedido', 'idProduto', 'quantidade', 'precoUnitario'],
-        campos: [
-            { nome: 'id', rotulo: 'ID', readonly: true },
-            { nome: 'idPedido', rotulo: 'ID Pedido', readonly: true },
-            { nome: 'idProduto', rotulo: 'Produto', readonly: true },
-            { nome: 'quantidade', rotulo: 'Quantidade', readonly: true },
-            { nome: 'precoUnitario', rotulo: 'Preco Unitario', readonly: true },
-        ],
-        render: {
-            idProduto: (registro) => nomePorId(dadosApoio.produtos, registro.idProduto),
+            idProduto: (r) => nomePorId(dadosApoio.produtos, r.idProduto),
+            custo: (r) => `R$ ${formatarMoeda(r.custo)}`,
         },
     },
     pedido: {
-        titulo: 'Pedido',
+        titulo: 'Gestão de Pedidos',
         rota: 'pedido',
-        icone: 'fa-receipt',
+        ancora: 'crud-anchor-pedido',
         fluxoPedido: true,
-        busca: ['idCliente', 'data', 'total'],
+        filtroColuna: {
+            campo: 'status',
+            rotulo: 'Todos os Status',
+            opcoes: ['PENDENTE', 'PAGO', 'ENVIADO', 'ENTREGUE', 'EM_ATRASO', 'CANCELADO', 'DEVOLVIDO'],
+        },
+        busca: ['id', 'idCliente', 'data', 'status', 'total'],
         campos: [
             { nome: 'id', rotulo: 'ID', readonly: true },
-            { nome: 'idCliente', rotulo: 'Cliente', tipo: 'select', fonte: 'clientes' },
-            { nome: 'data', rotulo: 'Data (yyyy-MM-dd)' },
-            { nome: 'total', rotulo: 'Total', readonly: true },
+            { nome: 'idCliente', rotulo: 'Cliente', tipo: 'select', fonte: 'clientes', obrigatorio: true },
+            { nome: 'data', rotulo: 'Data (yyyy-MM-dd)', obrigatorio: true },
+            {
+                nome: 'status',
+                rotulo: 'Status do Pedido',
+                tipo: 'select_fixo',
+                opcoes: ['PENDENTE', 'PAGO', 'ENVIADO', 'ENTREGUE', 'EM_ATRASO', 'CANCELADO', 'DEVOLVIDO'],
+            },
+            { nome: 'desconto', rotulo: 'Desconto (R$)', numerico: true },
+            { nome: 'total', rotulo: 'Total Bruto (R$)', readonly: true, numerico: true },
         ],
         render: {
-            idCliente: (registro) => nomePorId(dadosApoio.clientes, registro.idCliente),
+            idCliente: (r) => nomePorId(dadosApoio.clientes, r.idCliente),
+            total: (r) => `R$ ${formatarMoeda(r.total)}`,
+            desconto: (r) => `R$ ${formatarMoeda(r.desconto || 0)}`,
+            status: (r) => renderBadgeStatus(r.status || 'PENDENTE'),
         },
     },
 };
 
-let tabelaAtual = 'cliente';
+let tabelaAtual = 'produto';
 let registrosAtuais = [];
 let registrosFiltrados = [];
 let itensTemporariosPedido = [];
+let paginaAtual = 1;
+let ordenacao = { campo: 'id', asc: false };
+let apoioCarregado = false;
+
 const buscasPorTabela = {};
 const dadosApoio = {
     clientes: [],
     fornecedores: [],
     produtos: [],
+    categorias: [],
     itensPedido: [],
 };
 
-let menuTabelas;
 let tituloTabela;
 let cabecalhoTabela;
 let corpoTabela;
@@ -111,12 +123,13 @@ let formRegistro;
 let mensagem;
 let totalRegistros;
 let campoBusca;
+let filtroExtraCrud;
 
-document.addEventListener('DOMContentLoaded', inicializar);
+document.addEventListener('DOMContentLoaded', inicializarCrudAdmin);
 
-function inicializar() {
-    protegerAdmin();
-    menuTabelas = document.getElementById('menu-tabelas');
+function inicializarCrudAdmin() {
+    if (!protegerAdmin()) return;
+
     tituloTabela = document.getElementById('titulo-tabela');
     cabecalhoTabela = document.getElementById('cabecalho-tabela');
     corpoTabela = document.getElementById('corpo-tabela');
@@ -124,29 +137,79 @@ function inicializar() {
     mensagem = document.getElementById('mensagem');
     totalRegistros = document.getElementById('total-registros');
     campoBusca = document.getElementById('campo-busca');
+    filtroExtraCrud = document.getElementById('filtro-extra-crud');
 
-    document.getElementById('btn-atualizar').addEventListener('click', carregarRegistros);
+    document.getElementById('btn-atualizar').addEventListener('click', () => carregarRegistros(true));
     document.getElementById('btn-salvar').addEventListener('click', salvarRegistro);
     document.getElementById('btn-editar').addEventListener('click', editarRegistro);
     document.getElementById('btn-deletar').addEventListener('click', deletarRegistro);
     document.getElementById('btn-limpar').addEventListener('click', limparFormulario);
-    document.getElementById('btn-voltar-loja').addEventListener('click', voltarParaLoja);
-    const btnSairAdmin = document.getElementById('btn-sair-admin');
-    if (btnSairAdmin) {
-        btnSairAdmin.addEventListener('click', sairAdmin);
-    }
-    campoBusca.addEventListener('input', filtrarRegistros);
+    document.getElementById('btn-voltar-loja').addEventListener('click', () => { window.location.href = 'index.html'; });
+    document.getElementById('btn-sair-admin').addEventListener('click', sairAdmin);
     document.getElementById('btn-limpar-busca').addEventListener('click', limparBusca);
+    document.getElementById('btn-exportar-crud').addEventListener('click', exportarTabelaCrudCsv);
 
-    montarMenu();
-    selecionarTabela('cliente');
+    campoBusca.addEventListener('input', () => {
+        paginaAtual = 1;
+        filtrarRegistros();
+    });
+    filtroExtraCrud.addEventListener('change', () => {
+        paginaAtual = 1;
+        filtrarRegistros();
+    });
+
+    document.getElementById('btn-pag-ant').addEventListener('click', () => {
+        if (paginaAtual > 1) {
+            paginaAtual--;
+            renderizarTabela();
+        }
+    });
+    document.getElementById('btn-pag-prox').addEventListener('click', () => {
+        const totalPaginas = Math.max(1, Math.ceil(registrosFiltrados.length / ITENS_POR_PAGINA));
+        if (paginaAtual < totalPaginas) {
+            paginaAtual++;
+            renderizarTabela();
+        }
+    });
+
+    // Busca global no header filtra a tabela CRUD ativa quando visível
+    const buscaGlobal = document.getElementById('global-admin-search');
+    if (buscaGlobal) {
+        buscaGlobal.addEventListener('input', () => {
+            const ws = document.getElementById('shared-crud-workspace');
+            if (ws && !ws.classList.contains('oculto')) {
+                campoBusca.value = buscaGlobal.value;
+                paginaAtual = 1;
+                filtrarRegistros();
+            }
+            if (typeof window.filtrarFilaChamadosGlobal === 'function') {
+                window.filtrarFilaChamadosGlobal(buscaGlobal.value);
+            }
+        });
+    }
+
+    // Preenche informações do usuário logado na topbar
+    try {
+        const sessao = JSON.parse(sessionStorage.getItem('gestaoLojaUsuario') || '{}');
+        if (sessao.nome) document.getElementById('topbar-user-nome').textContent = sessao.nome;
+        if (sessao.papel) document.getElementById('topbar-user-papel').textContent = sessao.papel;
+    } catch (_) {
+        // fallback padrão
+    }
 }
 
 function protegerAdmin() {
-    if (sessionStorage.getItem('gestaoLojaAdmin') === 'true') {
-        return;
+    try {
+        const sessao = JSON.parse(sessionStorage.getItem('gestaoLojaUsuario') || 'null');
+        const flagAdmin = sessionStorage.getItem('gestaoLojaAdmin') === 'true';
+        if (flagAdmin && (!sessao || sessao.papel === 'ADMIN')) {
+            return true;
+        }
+    } catch (_) {
+        // ignora erro de parse
     }
     window.location.href = 'login.html';
+    return false;
 }
 
 function sairAdmin() {
@@ -155,54 +218,69 @@ function sairAdmin() {
     window.location.href = 'login.html';
 }
 
-function voltarParaLoja() {
-    window.location.href = 'index.html';
-}
+// Exposto globalmente para o roteador de abas em admin-bi.js anexar o CRUD na view correspondente
+window.ativarCrudNaSecao = async function ativarCrudNaSecao(chave) {
+    if (!tabelas[chave]) return;
+    const workspace = document.getElementById('shared-crud-workspace');
+    const ancora = document.getElementById(tabelas[chave].ancora);
+    if (workspace && ancora) {
+        ancora.appendChild(workspace);
+        workspace.classList.remove('oculto');
+    }
+    await selecionarTabela(chave);
+};
 
-function montarMenu() {
-    menuTabelas.innerHTML = '';
-    Object.entries(tabelas).forEach(([chave, config]) => {
-        const botao = document.createElement('button');
-        botao.type = 'button';
-        botao.innerHTML = `<i class="fa-solid ${config.icone}"></i><span>${config.titulo}</span>`;
-        botao.addEventListener('click', () => selecionarTabela(chave));
-        botao.dataset.tabela = chave;
-        menuTabelas.appendChild(botao);
-    });
-}
+window.ocultarCrudCompartilhado = function ocultarCrudCompartilhado() {
+    const workspace = document.getElementById('shared-crud-workspace');
+    if (workspace) workspace.classList.add('oculto');
+};
 
 async function selecionarTabela(chave) {
     tabelaAtual = chave;
+    paginaAtual = 1;
+    ordenacao = { campo: 'id', asc: chave !== 'pedido' };
     tituloTabela.textContent = tabelas[chave].titulo;
-
-    document.querySelectorAll('#menu-tabelas button').forEach((botao) => {
-        botao.classList.toggle('ativo', botao.dataset.tabela === chave);
-    });
 
     limparMensagem();
     campoBusca.value = buscasPorTabela[chave] || '';
-    await carregarDadosApoio();
+    configurarFiltroExtra(chave);
+
+    if (!apoioCarregado) {
+        await carregarDadosApoio();
+    }
     montarCabecalho();
     montarFormulario();
     atualizarBotoesContexto();
-    await carregarRegistros();
+    await carregarRegistros(false);
+}
+
+function configurarFiltroExtra(chave) {
+    const fc = tabelas[chave].filtroColuna;
+    if (!fc) {
+        filtroExtraCrud.classList.add('oculto');
+        filtroExtraCrud.innerHTML = '';
+        return;
+    }
+    filtroExtraCrud.classList.remove('oculto');
+    filtroExtraCrud.innerHTML = `<option value="">${fc.rotulo}</option>` +
+        fc.opcoes.map((op) => `<option value="${op}">${op}</option>`).join('');
 }
 
 async function carregarDadosApoio() {
     try {
-        const [clientes, fornecedores, produtos, itensPedido] = await Promise.all([
+        const [clientes, fornecedores, produtos, categorias] = await Promise.all([
             buscarLista('cliente'),
             buscarLista('fornecedor'),
             buscarLista('produto'),
-            buscarLista('item_pedido'),
+            buscarLista('categoria'),
         ]);
         dadosApoio.clientes = clientes;
         dadosApoio.fornecedores = fornecedores;
         dadosApoio.produtos = produtos;
-        dadosApoio.itensPedido = itensPedido;
+        dadosApoio.categorias = categorias;
+        apoioCarregado = true;
     } catch (erro) {
-        console.error('[Gestão Loja] Falha ao carregar dados auxiliares:', erro);
-        mostrarMensagem('Erro ao carregar dados auxiliares: ' + erro.message, 'erro');
+        console.error('[Smart-Base] Falha ao carregar dados auxiliares:', erro);
     }
 }
 
@@ -214,15 +292,42 @@ async function buscarLista(rota) {
 
 function montarCabecalho() {
     const campos = tabelas[tabelaAtual].campos;
-    cabecalhoTabela.innerHTML = '<tr>' + campos.map((campo) => `<th>${campo.rotulo}</th>`).join('') + '</tr>';
+    cabecalhoTabela.innerHTML = '<tr>' + campos.map((campo) => {
+        const seta = ordenacao.campo === campo.nome
+            ? (ordenacao.asc ? ' <i class="fa-solid fa-caret-up"></i>' : ' <i class="fa-solid fa-caret-down"></i>')
+            : '';
+        const clsNum = campo.numerico ? ' adm-num' : '';
+        return `<th class="ordenable${clsNum}" data-campo="${campo.nome}">${campo.rotulo}${seta}</th>`;
+    }).join('') + '</tr>';
+
+    cabecalhoTabela.querySelectorAll('th.ordenable').forEach((th) => {
+        th.addEventListener('click', () => {
+            const c = th.dataset.campo;
+            if (ordenacao.campo === c) {
+                ordenacao.asc = !ordenacao.asc;
+            } else {
+                ordenacao.campo = c;
+                ordenacao.asc = true;
+            }
+            ordenarFiltrados();
+            montarCabecalho();
+            renderizarTabela();
+        });
+    });
 }
 
 function montarFormulario() {
     formRegistro.innerHTML = '';
     tabelas[tabelaAtual].campos.forEach((campo) => {
         const div = document.createElement('div');
-        div.className = 'campo';
-        div.innerHTML = campo.tipo === 'select' ? htmlSelect(campo) : htmlInput(campo);
+        div.className = 'adm-field';
+        if (campo.tipo === 'select') {
+            div.innerHTML = htmlSelect(campo);
+        } else if (campo.tipo === 'select_fixo') {
+            div.innerHTML = htmlSelectFixo(campo);
+        } else {
+            div.innerHTML = htmlInput(campo);
+        }
         formRegistro.appendChild(div);
     });
 
@@ -232,100 +337,88 @@ function montarFormulario() {
 }
 
 function htmlInput(campo) {
+    const reqMark = campo.obrigatorio ? ' <span style="color:var(--adm-coral)">*</span>' : '';
     return `
-        <label for="${campo.nome}">${campo.rotulo}</label>
-        <input id="${campo.nome}" name="${campo.nome}" ${campo.readonly ? 'readonly' : ''}>
+        <label for="crud-${campo.nome}">${campo.rotulo}${reqMark}</label>
+        <input class="adm-input" id="crud-${campo.nome}" name="${campo.nome}" type="${campo.tipo === 'email' ? 'email' : 'text'}" ${campo.readonly ? 'readonly' : ''}>
+        <span class="adm-field-error" id="err-${campo.nome}"></span>
+    `;
+}
+
+function htmlSelectFixo(campo) {
+    return `
+        <label for="crud-${campo.nome}">${campo.rotulo}</label>
+        <select class="adm-select" id="crud-${campo.nome}" name="${campo.nome}">
+            ${campo.opcoes.map((op) => `<option value="${op}">${op}</option>`).join('')}
+        </select>
+        <span class="adm-field-error" id="err-${campo.nome}"></span>
     `;
 }
 
 function htmlSelect(campo) {
-    const opcoes = opcoesSelect(campo);
-    const aviso = opcoes.length === 0 ? `<p class="aviso-campo">${mensagemSemDados(campo.fonte)}</p>` : '';
+    const opcoes = (dadosApoio[campo.fonte] || []).slice(0, 600);
+    const reqMark = campo.obrigatorio ? ' <span style="color:var(--adm-coral)">*</span>' : '';
     return `
-        <label for="${campo.nome}">${campo.rotulo}</label>
-        <select id="${campo.nome}" name="${campo.nome}" ${opcoes.length === 0 ? 'disabled' : ''}>
+        <label for="crud-${campo.nome}">${campo.rotulo}${reqMark}</label>
+        <select class="adm-select" id="crud-${campo.nome}" name="${campo.nome}">
             <option value="">Selecione...</option>
-            ${opcoes.map((item) => `<option value="${item.id}">${item.nome}</option>`).join('')}
+            ${opcoes.map((item) => `<option value="${item.id}">${escapeHtml(item.nome)}</option>`).join('')}
         </select>
-        ${aviso}
+        <span class="adm-field-error" id="err-${campo.nome}"></span>
     `;
 }
 
-function opcoesSelect(campo) {
-    return dadosApoio[campo.fonte] || [];
-}
-
-function mensagemSemDados(fonte) {
-    if (fonte === 'fornecedores') return 'Cadastre um fornecedor primeiro.';
-    if (fonte === 'produtos') return 'Cadastre um produto primeiro.';
-    if (fonte === 'clientes') return 'Cadastre um cliente primeiro.';
-    return 'Cadastre os registros relacionados primeiro.';
-}
-
 function prepararFormularioPedido() {
-    document.getElementById('data').value = dataHoje();
-    document.getElementById('total').value = '0.00';
+    const elData = document.getElementById('crud-data');
+    const elTotal = document.getElementById('crud-total');
+    if (elData) elData.value = dataHoje();
+    if (elTotal) elTotal.value = '0.00';
     itensTemporariosPedido = [];
 
+    const opcoesProd = dadosApoio.produtos.slice(0, 500);
     const bloco = document.createElement('div');
-    bloco.className = 'pedido-itens';
+    bloco.style.borderTop = '1px solid var(--adm-border)';
+    bloco.style.paddingTop = '12px';
+    bloco.style.display = 'grid';
+    bloco.style.gap = '10px';
     bloco.innerHTML = `
-        <h4>Itens do pedido</h4>
-        <div class="pedido-adicionar">
-            <div class="campo">
-                <label for="pedido-produto">Produto</label>
-                <select id="pedido-produto" ${dadosApoio.produtos.length === 0 ? 'disabled' : ''}>
-                    <option value="">Selecione...</option>
-                    ${dadosApoio.produtos.map((produto) => `<option value="${produto.id}">${produto.nome} - R$ ${formatarMoeda(produto.preco)}</option>`).join('')}
-                </select>
-            </div>
-            <div class="campo">
-                <label for="pedido-quantidade">Quantidade</label>
-                <input id="pedido-quantidade" type="number" min="1" value="1">
-            </div>
+        <strong style="font-size:13px; color:var(--adm-navy);">Itens do Pedido</strong>
+        <div style="display:grid; grid-template-columns:1fr 84px; gap:8px;">
+            <select id="pedido-produto" class="adm-select">
+                <option value="">Produto...</option>
+                ${opcoesProd.map((p) => `<option value="${p.id}">${escapeHtml(p.nome)} - R$ ${formatarMoeda(p.preco)}</option>`).join('')}
+            </select>
+            <input id="pedido-quantidade" class="adm-input" type="number" min="1" value="1">
         </div>
-        <button id="btn-adicionar-item" class="btn btn-secundario" type="button">
-            <i class="fa-solid fa-plus"></i>
-            Adicionar ao pedido
+        <button id="btn-adicionar-item" class="adm-btn adm-btn-outline adm-btn-sm" type="button">
+            <i class="fa-solid fa-plus"></i> Adicionar Item
         </button>
-        <div class="mini-tabela-wrapper">
-            <table class="mini-tabela">
+        <div class="adm-table-scroll" style="max-height:180px;">
+            <table class="adm-table">
                 <thead>
-                    <tr>
-                        <th>Produto</th>
-                        <th>Qtd</th>
-                        <th>Unitario</th>
-                        <th>Subtotal</th>
-                        <th></th>
-                    </tr>
+                    <tr><th>Produto</th><th class="adm-num">Qtd</th><th class="adm-num">Subtotal</th><th></th></tr>
                 </thead>
                 <tbody id="pedido-itens-corpo"></tbody>
             </table>
         </div>
-        <div id="pedido-itens-detalhe" class="pedido-detalhe"></div>
     `;
     formRegistro.appendChild(bloco);
     document.getElementById('btn-adicionar-item').addEventListener('click', adicionarItemPedidoTemporario);
     renderizarItensTemporarios();
 }
 
-async function carregarRegistros() {
+async function carregarRegistros(forcarApoio = false) {
     try {
-        console.info(`[Gestão Loja] Buscando dados: GET ${urlTabela()}`);
-        await carregarDadosApoio();
+        if (forcarApoio) await carregarDadosApoio();
+        if (tabelaAtual === 'pedido' && dadosApoio.itensPedido.length === 0) {
+            dadosApoio.itensPedido = await buscarLista('item_pedido');
+        }
         const resposta = await fetch(urlTabela());
         const dados = await lerResposta(resposta);
-
-        if (!Array.isArray(dados)) {
-            throw new Error('A API não retornou uma lista JSON.');
-        }
-
-        registrosAtuais = dados;
+        registrosAtuais = Array.isArray(dados) ? dados : [];
         aplicarFiltro();
         renderizarTabela();
-        mostrarMensagem('Lista atualizada.', 'sucesso');
     } catch (erro) {
-        console.error('[Gestão Loja] Falha ao carregar registros:', erro);
         registrosAtuais = [];
         registrosFiltrados = [];
         renderizarTabela();
@@ -336,27 +429,48 @@ async function carregarRegistros() {
 function renderizarTabela() {
     const campos = tabelas[tabelaAtual].campos;
     corpoTabela.innerHTML = '';
-    totalRegistros.textContent = `${registrosFiltrados.length} ${registrosFiltrados.length === 1 ? 'item' : 'itens'}`;
+    totalRegistros.textContent = `${registrosFiltrados.length} ${registrosFiltrados.length === 1 ? 'registro' : 'registros'}`;
 
-    if (!registrosFiltrados.length) {
-        corpoTabela.innerHTML = `<tr><td colspan="${campos.length}">Nenhum registro encontrado.</td></tr>`;
+    const totalPaginas = Math.max(1, Math.ceil(registrosFiltrados.length / ITENS_POR_PAGINA));
+    if (paginaAtual > totalPaginas) paginaAtual = totalPaginas;
+
+    const inicio = (paginaAtual - 1) * ITENS_POR_PAGINA;
+    const fatia = registrosFiltrados.slice(inicio, inicio + ITENS_POR_PAGINA);
+
+    document.getElementById('crud-pag-atual').textContent = `${paginaAtual} / ${totalPaginas}`;
+    document.getElementById('crud-paginacao-info').textContent = registrosFiltrados.length
+        ? `Exibindo ${inicio + 1}–${Math.min(inicio + ITENS_POR_PAGINA, registrosFiltrados.length)} de ${registrosFiltrados.length}`
+        : 'Nenhum registro para exibir';
+    document.getElementById('btn-pag-ant').disabled = paginaAtual <= 1;
+    document.getElementById('btn-pag-prox').disabled = paginaAtual >= totalPaginas;
+
+    if (!fatia.length) {
+        corpoTabela.innerHTML = `<tr><td colspan="${campos.length}" style="text-align:center; padding:24px; color:var(--adm-text-secondary);">Nenhum registro encontrado para os filtros aplicados.</td></tr>`;
         return;
     }
 
-    registrosFiltrados.forEach((registro) => {
+    fatia.forEach((registro) => {
         const linha = document.createElement('tr');
-        linha.innerHTML = campos.map((campo) => `<td>${valorExibicao(registro, campo)}</td>`).join('');
+        linha.style.cursor = 'pointer';
+        linha.innerHTML = campos.map((campo) => {
+            const cls = campo.numerico ? ' class="adm-num"' : '';
+            const htmlValor = tabelas[tabelaAtual].render?.[campo.nome]
+                ? tabelas[tabelaAtual].render[campo.nome](registro)
+                : escapeHtml(String(valor(campoValor(registro, campo.nome))));
+            return `<td${cls}>${htmlValor}</td>`;
+        }).join('');
         linha.addEventListener('click', () => selecionarRegistro(linha, registro));
         corpoTabela.appendChild(linha);
     });
 }
 
 function selecionarRegistro(linha, registro) {
-    document.querySelectorAll('tbody tr').forEach((tr) => tr.classList.remove('selecionado'));
+    corpoTabela.querySelectorAll('tr').forEach((tr) => tr.classList.remove('selecionado'));
     linha.classList.add('selecionado');
+    limparErrosValidacao();
 
     tabelas[tabelaAtual].campos.forEach((campo) => {
-        const elemento = document.getElementById(campo.nome);
+        const elemento = document.getElementById(`crud-${campo.nome}`);
         if (elemento) {
             elemento.value = valor(campoValor(registro, campo.nome));
         }
@@ -367,94 +481,114 @@ function selecionarRegistro(linha, registro) {
     }
 }
 
+function validarFormularioCrud() {
+    limparErrosValidacao();
+    let valido = true;
+    tabelas[tabelaAtual].campos.forEach((campo) => {
+        if (campo.readonly) return;
+        const el = document.getElementById(`crud-${campo.nome}`);
+        const err = document.getElementById(`err-${campo.nome}`);
+        if (!el) return;
+        const val = el.value.trim();
+
+        if (campo.obrigatorio && !val) {
+            el.classList.add('invalido');
+            if (err) err.textContent = 'Campo obrigatório.';
+            valido = false;
+        } else if (campo.tipo === 'email' && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+            el.classList.add('invalido');
+            if (err) err.textContent = 'Informe um e-mail válido.';
+            valido = false;
+        } else if (campo.numerico && val && Number.isNaN(Number(val.replace(',', '.')))) {
+            el.classList.add('invalido');
+            if (err) err.textContent = 'Informe um valor numérico válido.';
+            valido = false;
+        }
+    });
+    return valido;
+}
+
+function limparErrosValidacao() {
+    formRegistro.querySelectorAll('.invalido').forEach((el) => el.classList.remove('invalido'));
+    formRegistro.querySelectorAll('.adm-field-error').forEach((el) => { el.textContent = ''; });
+}
+
 async function salvarRegistro() {
-    if (tabelas[tabelaAtual].fluxoPedido) {
-        await salvarPedidoComItens();
+    if (!validarFormularioCrud()) {
+        mostrarMensagem('Corrija os campos destacados no formulário.', 'erro');
         return;
     }
-    if (tabelas[tabelaAtual].somenteConsulta) {
-        mostrarMensagem('Item Pedido é gerenciado automaticamente pela tela Pedido.', 'erro');
+    if (tabelas[tabelaAtual].fluxoPedido) {
+        await salvarPedidoComItens();
         return;
     }
 
     try {
         const payload = dadosFormulario(false);
-        console.info(`[Gestão Loja] Criando registro: POST ${urlTabela()}`, payload);
         const resposta = await fetch(urlTabela(), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
         });
         await lerResposta(resposta);
-        mostrarMensagem('Registro salvo.', 'sucesso');
+        notificarToast('Registro criado', `${tabelas[tabelaAtual].titulo} atualizado com sucesso.`, 'sucesso');
         limparFormulario();
-        await carregarRegistros();
+        await carregarRegistros(true);
     } catch (erro) {
-        console.error('[Gestão Loja] Falha ao salvar registro:', erro);
         mostrarMensagem(erro.message, 'erro');
     }
 }
 
 async function editarRegistro() {
-    if (tabelas[tabelaAtual].somenteConsulta) {
-        mostrarMensagem('Item Pedido é apenas consulta e exclusão.', 'erro');
-        return;
-    }
-
-    const id = document.getElementById('id').value;
+    const id = document.getElementById('crud-id')?.value;
     if (!id) {
-        mostrarMensagem('Selecione um registro antes de editar.', 'erro');
+        mostrarMensagem('Clique em um registro da tabela antes de editar.', 'erro');
         return;
     }
+    if (!validarFormularioCrud()) return;
 
     try {
         if (tabelas[tabelaAtual].fluxoPedido) {
             await salvarItensDoPedidoExistente(Number(id));
         }
-
         const payload = dadosFormulario(true);
-        console.info(`[Gestão Loja] Editando registro: PUT ${urlTabela()}/${id}`, payload);
         const resposta = await fetch(`${urlTabela()}/${id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
         });
         await lerResposta(resposta);
-        mostrarMensagem('Registro editado.', 'sucesso');
-        await carregarRegistros();
+        notificarToast('Alterações salvas', `Registro #${id} atualizado no banco.`, 'sucesso');
+        await carregarRegistros(true);
     } catch (erro) {
-        console.error('[Gestão Loja] Falha ao editar registro:', erro);
         mostrarMensagem(erro.message, 'erro');
     }
 }
 
 async function deletarRegistro() {
-    const id = document.getElementById('id').value;
+    const id = document.getElementById('crud-id')?.value;
     if (!id) {
-        mostrarMensagem('Selecione um registro antes de deletar.', 'erro');
+        mostrarMensagem('Selecione um registro na tabela antes de deletar.', 'erro');
         return;
     }
-
-    if (!confirm(`Deseja deletar o registro #${id}?`)) {
-        return;
-    }
+    if (!confirm(`Confirma a exclusão permanente do registro #${id}?`)) return;
 
     try {
-        console.info(`[Gestão Loja] Deletando registro: DELETE ${urlTabela()}/${id}`);
         const resposta = await fetch(`${urlTabela()}/${id}`, { method: 'DELETE' });
         await lerResposta(resposta);
-        mostrarMensagem('Registro deletado.', 'sucesso');
+        notificarToast('Registro removido', `Item #${id} excluído com sucesso.`, 'sucesso');
         limparFormulario();
-        await carregarRegistros();
+        await carregarRegistros(true);
     } catch (erro) {
-        console.error('[Gestão Loja] Falha ao deletar registro:', erro);
         mostrarMensagem(erro.message, 'erro');
     }
 }
 
 async function salvarPedidoComItens() {
     try {
-        validarPedido();
+        if (!itensTemporariosPedido.length) {
+            throw new Error('Adicione pelo menos um produto ao pedido.');
+        }
         const pedido = dadosFormulario(false);
         const respostaPedido = await fetch(`${API_BASE}/pedido`, {
             method: 'POST',
@@ -462,22 +596,22 @@ async function salvarPedidoComItens() {
             body: JSON.stringify(pedido),
         });
         const pedidoCriado = await lerResposta(respostaPedido);
-
         for (const item of itensTemporariosPedido) {
             await criarItemPedido(pedidoCriado.id, item);
         }
-
-        mostrarMensagem('Pedido salvo com itens.', 'sucesso');
+        dadosApoio.itensPedido = await buscarLista('item_pedido');
+        notificarToast('Pedido registrado', `Pedido #${pedidoCriado.id} salvo com ${itensTemporariosPedido.length} item(ns).`, 'sucesso');
         limparFormulario();
-        await carregarRegistros();
+        await carregarRegistros(false);
     } catch (erro) {
-        console.error('[Gestão Loja] Falha ao salvar pedido:', erro);
         mostrarMensagem(erro.message, 'erro');
     }
 }
 
 async function salvarItensDoPedidoExistente(idPedido) {
-    validarPedido();
+    if (!itensTemporariosPedido.length) {
+        throw new Error('O pedido precisa manter pelo menos um item.');
+    }
     const itensAtuais = dadosApoio.itensPedido.filter((item) => Number(item.idPedido) === Number(idPedido));
     for (const item of itensAtuais) {
         await fetch(`${API_BASE}/item_pedido/${item.id}`, { method: 'DELETE' });
@@ -485,6 +619,7 @@ async function salvarItensDoPedidoExistente(idPedido) {
     for (const item of itensTemporariosPedido) {
         await criarItemPedido(idPedido, item);
     }
+    dadosApoio.itensPedido = await buscarLista('item_pedido');
 }
 
 async function criarItemPedido(idPedido, item) {
@@ -501,84 +636,52 @@ async function criarItemPedido(idPedido, item) {
     await lerResposta(resposta);
 }
 
-function validarPedido() {
-    if (!Number(document.getElementById('idCliente').value)) {
-        throw new Error('Escolha um cliente.');
-    }
-    if (!document.getElementById('data').value) {
-        throw new Error('Informe a data do pedido.');
-    }
-    if (itensTemporariosPedido.length === 0) {
-        throw new Error('Adicione pelo menos um produto ao pedido.');
-    }
-}
-
 function adicionarItemPedidoTemporario() {
     const idProduto = Number(document.getElementById('pedido-produto').value);
     const quantidade = Number(document.getElementById('pedido-quantidade').value);
     const produto = dadosApoio.produtos.find((item) => Number(item.id) === idProduto);
-
-    if (!produto) {
-        mostrarMensagem('Escolha um produto para adicionar ao pedido.', 'erro');
+    if (!produto || !quantidade || quantidade <= 0) {
+        mostrarMensagem('Selecione um produto válido e quantidade maior que zero.', 'erro');
         return;
     }
-    if (!quantidade || quantidade <= 0) {
-        mostrarMensagem('Quantidade precisa ser maior que zero.', 'erro');
-        return;
-    }
-
-    itensTemporariosPedido.push({
-        produto,
-        quantidade,
-        precoUnitario: Number(produto.preco),
-    });
+    itensTemporariosPedido.push({ produto, quantidade, precoUnitario: Number(produto.preco) });
     renderizarItensTemporarios();
 }
 
 function renderizarItensTemporarios() {
     const corpo = document.getElementById('pedido-itens-corpo');
     if (!corpo) return;
-
     corpo.innerHTML = '';
     if (!itensTemporariosPedido.length) {
-        corpo.innerHTML = '<tr><td colspan="5">Nenhum item adicionado.</td></tr>';
+        corpo.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--adm-text-secondary);">Sem itens adicionados.</td></tr>';
     } else {
-        itensTemporariosPedido.forEach((item, indice) => {
-            const subtotal = item.quantidade * item.precoUnitario;
-            const linha = document.createElement('tr');
-            linha.innerHTML = `
-                <td>${item.produto.nome}</td>
-                <td>${item.quantidade}</td>
-                <td>R$ ${formatarMoeda(item.precoUnitario)}</td>
-                <td>R$ ${formatarMoeda(subtotal)}</td>
-                <td><button class="btn-mini" type="button" data-indice="${indice}">Remover</button></td>
+        itensTemporariosPedido.forEach((item, idx) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${escapeHtml(item.produto.nome)}</td>
+                <td class="adm-num">${item.quantidade}</td>
+                <td class="adm-num">R$ ${formatarMoeda(item.quantidade * item.precoUnitario)}</td>
+                <td><button type="button" class="adm-btn adm-btn-danger adm-btn-sm" data-rm="${idx}"><i class="fa-solid fa-xmark"></i></button></td>
             `;
-            corpo.appendChild(linha);
+            corpo.appendChild(tr);
+        });
+        corpo.querySelectorAll('[data-rm]').forEach((b) => {
+            b.addEventListener('click', () => {
+                itensTemporariosPedido.splice(Number(b.dataset.rm), 1);
+                renderizarItensTemporarios();
+            });
         });
     }
-
-    corpo.querySelectorAll('.btn-mini').forEach((botao) => {
-        botao.addEventListener('click', () => {
-            itensTemporariosPedido.splice(Number(botao.dataset.indice), 1);
-            renderizarItensTemporarios();
-        });
-    });
-    atualizarTotalPedido();
-}
-
-function atualizarTotalPedido() {
-    const total = itensTemporariosPedido.reduce((soma, item) => soma + item.quantidade * item.precoUnitario, 0);
-    const campoTotal = document.getElementById('total');
-    if (campoTotal) {
-        campoTotal.value = total.toFixed(2);
-    }
+    const total = itensTemporariosPedido.reduce((s, it) => s + it.quantidade * it.precoUnitario, 0);
+    const elTotal = document.getElementById('crud-total');
+    if (elTotal) elTotal.value = total.toFixed(2);
 }
 
 function carregarItensDoPedidoSelecionado(idPedido) {
     itensTemporariosPedido = dadosApoio.itensPedido
         .filter((item) => Number(item.idPedido) === Number(idPedido))
         .map((item) => ({
-            produto: dadosApoio.produtos.find((produto) => Number(produto.id) === Number(item.idProduto)) || {
+            produto: dadosApoio.produtos.find((p) => Number(p.id) === Number(item.idProduto)) || {
                 id: item.idProduto,
                 nome: `Produto #${item.idProduto}`,
                 preco: item.precoUnitario,
@@ -587,15 +690,6 @@ function carregarItensDoPedidoSelecionado(idPedido) {
             precoUnitario: Number(item.precoUnitario),
         }));
     renderizarItensTemporarios();
-    renderizarDetalhePedido();
-}
-
-function renderizarDetalhePedido() {
-    const detalhe = document.getElementById('pedido-itens-detalhe');
-    if (!detalhe) return;
-    detalhe.textContent = itensTemporariosPedido.length
-        ? `${itensTemporariosPedido.length} item(ns) carregado(s) para este pedido.`
-        : 'Este pedido não possui itens vinculados.';
 }
 
 function filtrarRegistros() {
@@ -606,20 +700,40 @@ function filtrarRegistros() {
 
 function aplicarFiltro() {
     const termo = normalizarBusca(campoBusca.value);
-    if (!termo) {
-        registrosFiltrados = [...registrosAtuais];
-        return;
-    }
+    const fc = tabelas[tabelaAtual].filtroColuna;
+    const valorExtra = fc ? filtroExtraCrud.value : '';
+    const camposBusca = tabelas[tabelaAtual].busca || tabelas[tabelaAtual].campos.map((c) => c.nome);
 
-    const camposBusca = tabelas[tabelaAtual].busca || tabelas[tabelaAtual].campos.map((campo) => campo.nome);
-    registrosFiltrados = registrosAtuais.filter((registro) =>
-        camposBusca.some((campo) => normalizarBusca(valorCampoParaBusca(registro, campo)).includes(termo))
-    );
+    registrosFiltrados = registrosAtuais.filter((reg) => {
+        if (valorExtra && String(campoValor(reg, fc.campo)).toUpperCase() !== valorExtra.toUpperCase()) {
+            return false;
+        }
+        if (!termo) return true;
+        return camposBusca.some((c) => normalizarBusca(campoValor(reg, c)).includes(termo));
+    });
+    ordenarFiltrados();
+}
+
+function ordenarFiltrados() {
+    const c = ordenacao.campo;
+    const mult = ordenacao.asc ? 1 : -1;
+    registrosFiltrados.sort((a, b) => {
+        const va = campoValor(a, c);
+        const vb = campoValor(b, c);
+        const na = Number(va);
+        const nb = Number(vb);
+        if (!Number.isNaN(na) && !Number.isNaN(nb) && va !== '' && vb !== '') {
+            return (na - nb) * mult;
+        }
+        return String(va ?? '').localeCompare(String(vb ?? ''), 'pt-BR') * mult;
+    });
 }
 
 function limparBusca() {
     campoBusca.value = '';
+    if (filtroExtraCrud) filtroExtraCrud.value = '';
     buscasPorTabela[tabelaAtual] = '';
+    paginaAtual = 1;
     aplicarFiltro();
     renderizarTabela();
 }
@@ -627,39 +741,47 @@ function limparBusca() {
 function dadosFormulario(incluirId) {
     const dados = {};
     tabelas[tabelaAtual].campos.forEach((campo) => {
-        if (campo.nome === 'id' && !incluirId) {
-            return;
-        }
-        dados[campo.nome] = normalizarValor(campo.nome, document.getElementById(campo.nome).value);
+        if (campo.nome === 'id' && !incluirId) return;
+        const el = document.getElementById(`crud-${campo.nome}`);
+        if (!el) return;
+        dados[campo.nome] = normalizarValor(campo.nome, el.value, campo.numerico);
     });
     return dados;
 }
 
-function normalizarValor(nome, valorCampo) {
-    const valorLimpo = valorCampo.trim();
-    if (valorLimpo === '') {
-        return null;
+function normalizarValor(nome, valorCampo, numerico) {
+    const limpo = String(valorCampo ?? '').trim();
+    if (limpo === '') return null;
+    if (nome === 'id' || nome.startsWith('id') || nome === 'quantidade' || nome === 'estoque' || nome === 'estoqueMinimo') {
+        return Number(limpo);
     }
-    if (nome === 'id' || nome.startsWith('id') || nome === 'quantidade') {
-        return Number(valorLimpo);
+    if (numerico) {
+        return Number(limpo.replace(',', '.'));
     }
-    if (nome === 'preco' || nome === 'custo' || nome === 'precoUnitario' || nome === 'total') {
-        return Number(valorLimpo.replace(',', '.'));
+    return limpo;
+}
+
+function exportarTabelaCrudCsv() {
+    if (!registrosFiltrados.length) {
+        notificarToast('Sem dados', 'Não há registros filtrados para exportar.', 'erro');
+        return;
     }
-    return valorLimpo;
+    const campos = tabelas[tabelaAtual].campos;
+    const cab = campos.map((c) => c.rotulo);
+    const linhas = registrosFiltrados.map((r) => campos.map((c) => campoValor(r, c.nome)));
+    if (typeof window.baixarCsvGenerico === 'function') {
+        window.baixarCsvGenerico(`cadastro_${tabelaAtual}`, cab, linhas);
+    }
 }
 
 async function lerResposta(resposta) {
     const texto = await resposta.text();
     let dados = {};
-
     try {
         dados = texto ? JSON.parse(texto) : {};
-    } catch (erro) {
-        console.error('[Gestão Loja] Resposta não é JSON válido:', texto);
-        throw new Error('A API retornou uma resposta inválida.');
+    } catch (_) {
+        throw new Error('Resposta inválida do servidor.');
     }
-
     if (!resposta.ok) {
         throw new Error(dados.mensagem || `Erro HTTP ${resposta.status}.`);
     }
@@ -667,90 +789,96 @@ async function lerResposta(resposta) {
 }
 
 function campoValor(registro, nomeCampo) {
-    if (Object.prototype.hasOwnProperty.call(registro, nomeCampo)) {
-        return registro[nomeCampo];
-    }
-
-    const snakeCase = camelParaSnake(nomeCampo);
-    if (Object.prototype.hasOwnProperty.call(registro, snakeCase)) {
-        return registro[snakeCase];
-    }
-
-    console.warn(`[Gestão Loja] Campo ausente no JSON: ${nomeCampo}. Registro recebido:`, registro);
+    if (Object.prototype.hasOwnProperty.call(registro, nomeCampo)) return registro[nomeCampo];
+    const snake = nomeCampo.replace(/[A-Z]/g, (l) => `_${l.toLowerCase()}`);
+    if (Object.prototype.hasOwnProperty.call(registro, snake)) return registro[snake];
     return '';
-}
-
-function valorExibicao(registro, campo) {
-    const renderizador = tabelas[tabelaAtual].render?.[campo.nome];
-    if (renderizador) {
-        return valor(renderizador(registro));
-    }
-    return valor(campoValor(registro, campo.nome));
-}
-
-function valorCampoParaBusca(registro, campo) {
-    const campoConfig = tabelas[tabelaAtual].campos.find((item) => item.nome === campo);
-    return campoConfig ? valorExibicao(registro, campoConfig) : campoValor(registro, campo);
-}
-
-function camelParaSnake(texto) {
-    return texto.replace(/[A-Z]/g, (letra) => `_${letra.toLowerCase()}`);
 }
 
 function limparFormulario() {
     formRegistro.reset();
-    document.querySelectorAll('tbody tr').forEach((tr) => tr.classList.remove('selecionado'));
+    limparErrosValidacao();
+    corpoTabela.querySelectorAll('tr').forEach((tr) => tr.classList.remove('selecionado'));
     if (tabelas[tabelaAtual].fluxoPedido) {
-        document.getElementById('data').value = dataHoje();
+        const elData = document.getElementById('crud-data');
+        if (elData) elData.value = dataHoje();
         itensTemporariosPedido = [];
         renderizarItensTemporarios();
     }
 }
 
 function atualizarBotoesContexto() {
-    document.getElementById('btn-salvar').disabled = Boolean(tabelas[tabelaAtual].somenteConsulta);
-    document.getElementById('btn-editar').disabled = Boolean(tabelas[tabelaAtual].somenteConsulta);
     document.getElementById('btn-salvar').innerHTML = tabelas[tabelaAtual].fluxoPedido
-        ? '<i class="fa-solid fa-floppy-disk"></i>Salvar Pedido'
-        : '<i class="fa-solid fa-floppy-disk"></i>Salvar';
+        ? '<i class="fa-solid fa-floppy-disk"></i> Salvar Pedido'
+        : '<i class="fa-solid fa-floppy-disk"></i> Salvar Novo';
 }
 
 function urlTabela() {
     return `${API_BASE}/${tabelas[tabelaAtual].rota}`;
 }
 
-function valor(valorOriginal) {
-    return valorOriginal === null || valorOriginal === undefined ? '' : valorOriginal;
+function valor(v) {
+    return v === null || v === undefined ? '' : v;
 }
 
-function normalizarBusca(valorOriginal) {
-    return String(valor(valorOriginal))
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .trim();
+function normalizarBusca(v) {
+    return String(valor(v)).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
 function nomePorId(lista, id) {
-    const item = lista.find((registro) => Number(registro.id) === Number(id));
-    return item ? item.nome : `#${id}`;
+    if (!id) return '-';
+    const item = lista.find((r) => Number(r.id) === Number(id));
+    return item ? escapeHtml(item.nome) : `#${id}`;
+}
+
+function renderBadgeStatus(status) {
+    const st = String(status || 'PENDENTE').toUpperCase();
+    const cls = st.toLowerCase();
+    const rotulos = {
+        PAGO: 'Pago',
+        PENDENTE: 'Pendente',
+        ENVIADO: 'Enviado',
+        ENTREGUE: 'Entregue',
+        CANCELADO: 'Cancelado',
+        DEVOLVIDO: 'Devolvido',
+        EM_ATRASO: 'Em atraso',
+    };
+    return `<span class="adm-badge ${cls}">${rotulos[st] || st}</span>`;
 }
 
 function dataHoje() {
     return new Date().toISOString().slice(0, 10);
 }
 
-function formatarMoeda(valorOriginal) {
-    return Number(valorOriginal || 0).toFixed(2);
+function formatarMoeda(v) {
+    return Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
 }
 
 function mostrarMensagem(texto, tipo) {
+    if (tipo === 'erro') {
+        notificarToast('Atenção', texto, 'erro');
+    }
     mensagem.textContent = texto;
-    mensagem.className = `mensagem ${tipo}`;
-    setTimeout(() => mensagem.classList.add('oculto'), 3200);
+    mensagem.className = `adm-badge ${tipo === 'erro' ? 'critico' : 'pago'}`;
+    mensagem.style.display = 'inline-flex';
+    setTimeout(() => mensagem.classList.add('oculto'), 3800);
 }
 
 function limparMensagem() {
     mensagem.textContent = '';
-    mensagem.className = 'mensagem oculto';
+    mensagem.className = 'oculto';
+}
+
+function notificarToast(titulo, texto, tipo) {
+    if (typeof window.exibirToastLottie === 'function') {
+        window.exibirToastLottie(titulo, texto, tipo);
+    }
 }

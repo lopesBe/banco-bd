@@ -3,103 +3,821 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestão Loja - Administração</title>
+    <title>Smart-Base — Painel Administrativo &amp; Business Intelligence</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="admin-theme.css?v=1">
 </head>
-<body>
-    <div class="app">
-        <aside class="sidebar">
-            <div class="marca">
-                <span class="marca-icone"><i class="fa-solid fa-store"></i></span>
-                <div>
-                    <h1>Gestão Loja</h1>
-                    <p>Administração</p>
+<body class="admin-body">
+    <div class="adm-layout">
+        <!-- SIDEBAR FIXA (#14213D) -->
+        <aside id="adm-sidebar" class="adm-sidebar" aria-label="Navegação Administrativa">
+            <div class="adm-brand">
+                <div class="adm-brand-logo"><i class="fa-solid fa-bolt"></i></div>
+                <div class="adm-brand-text">
+                    <h1>Smart-Base</h1>
+                    <span>Admin &amp; Analytics</span>
                 </div>
             </div>
-            <nav id="menu-tabelas" class="menu-tabelas" aria-label="Tabelas"></nav>
-            <button id="btn-voltar-loja" class="btn btn-secundario btn-sidebar" type="button">
-                <i class="fa-solid fa-arrow-left"></i>
-                Voltar para Loja
-            </button>
-            <button id="btn-sair-admin" class="btn btn-perigo btn-sidebar" type="button">
-                <i class="fa-solid fa-right-from-bracket"></i>
-                Sair
-            </button>
+
+            <div class="adm-nav-group">
+                <div class="adm-nav-label">Inteligência &amp; BI</div>
+                <div class="adm-nav-list">
+                    <button type="button" class="adm-nav-btn ativo" data-view="dashboard">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Dashboard</span>
+                    </button>
+                    <button type="button" class="adm-nav-btn" data-view="vendas">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>Vendas</span>
+                    </button>
+                    <button type="button" class="adm-nav-btn" data-view="estoque">
+                        <i class="fa-solid fa-boxes-stacked"></i>
+                        <span>Estoque &amp; ABC</span>
+                        <span id="nav-badge-ruptura" class="adm-nav-badge oculto">0</span>
+                    </button>
+                    <button type="button" class="adm-nav-btn" data-view="relatorios">
+                        <i class="fa-solid fa-file-export"></i>
+                        <span>Relatórios</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="adm-nav-group">
+                <div class="adm-nav-label">Operação &amp; Gestão</div>
+                <div class="adm-nav-list">
+                    <button type="button" class="adm-nav-btn" data-view="produtos">
+                        <i class="fa-solid fa-microchip"></i>
+                        <span>Produtos</span>
+                    </button>
+                    <button type="button" class="adm-nav-btn" data-view="pedidos">
+                        <i class="fa-solid fa-receipt"></i>
+                        <span>Pedidos</span>
+                    </button>
+                    <button type="button" class="adm-nav-btn" data-view="clientes">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Clientes &amp; RFM</span>
+                    </button>
+                    <button type="button" class="adm-nav-btn" data-view="suporte">
+                        <i class="fa-solid fa-headset"></i>
+                        <span>Suporte &amp; SLA</span>
+                        <span id="nav-badge-suporte" class="adm-nav-badge oculto">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="adm-nav-group">
+                <div class="adm-nav-label">Cadastros Base</div>
+                <div class="adm-nav-list">
+                    <button type="button" class="adm-nav-btn" data-view="fornecedores">
+                        <i class="fa-solid fa-truck-field"></i>
+                        <span>Fornecedores</span>
+                    </button>
+                    <button type="button" class="adm-nav-btn" data-view="custos">
+                        <i class="fa-solid fa-coins"></i>
+                        <span>Histórico de Custos</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="adm-sidebar-footer">
+                <button id="btn-voltar-loja" type="button" class="adm-sidebar-link">
+                    <i class="fa-solid fa-store"></i>
+                    <span>Ver Loja do Cliente</span>
+                </button>
+                <button id="btn-sair-admin" type="button" class="adm-sidebar-link sair">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Encerrar Sessão</span>
+                </button>
+            </div>
         </aside>
 
-        <main class="conteudo-principal">
-            <section class="cabecalho card">
-                <div>
-                    <span class="eyebrow">Painel administrativo</span>
-                    <h2 id="titulo-tabela">Cliente</h2>
-                </div>
-                <button id="btn-atualizar" class="btn btn-secundario" type="button">
-                    <i class="fa-solid fa-rotate"></i>
-                    Atualizar Lista
-                </button>
-            </section>
-
-            <div id="mensagem" class="mensagem oculto"></div>
-
-            <section class="grade">
-                <div class="card lista-card">
-                    <div class="card-topo">
-                        <h3>Registros</h3>
-                        <span id="total-registros" class="contador">0 itens</span>
+        <!-- CONTEÚDO PRINCIPAL -->
+        <div class="adm-main-wrap">
+            <!-- HEADER COM BUSCA E USUÁRIO LOGADO -->
+            <header class="adm-topbar">
+                <div class="adm-topbar-left">
+                    <button id="btn-mobile-menu" class="adm-mobile-toggle" type="button" aria-label="Abrir menu">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div>
+                        <h2 id="topbar-titulo" class="adm-page-title">Dashboard Executivo</h2>
+                        <p id="topbar-subtitulo" class="adm-page-subtitle">Visão consolidada de desempenho, margem, estoque e pós-venda</p>
                     </div>
-                    <div class="barra-busca">
-                        <div class="campo-busca">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                            <input id="campo-busca" type="text" placeholder="Pesquisar...">
+                </div>
+
+                <div class="adm-topbar-right">
+                    <div class="adm-global-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input id="global-admin-search" type="search" placeholder="Filtrar tabelas ou buscar SKU / cliente...">
+                    </div>
+                    <button id="btn-refresh-bi" class="adm-btn adm-btn-outline adm-btn-sm" type="button" title="Recalcular Materialized Views e atualizar dados">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        <span>Atualizar Dados</span>
+                    </button>
+                    <div class="adm-user-pill">
+                        <div class="adm-user-avatar"><i class="fa-solid fa-user-shield"></i></div>
+                        <div class="adm-user-meta">
+                            <strong id="topbar-user-nome">Administrador</strong>
+                            <span id="topbar-user-papel">ADMIN</span>
                         </div>
-                        <button id="btn-limpar-busca" class="btn btn-texto" type="button">
-                            <i class="fa-solid fa-xmark"></i>
-                            Limpar
-                        </button>
                     </div>
-                    <div class="tabela-wrapper">
-                        <table>
-                            <thead id="cabecalho-tabela"></thead>
-                            <tbody id="corpo-tabela"></tbody>
-                        </table>
+                </div>
+            </header>
+
+            <!-- FILTRO GLOBAL DE PERÍODO E DRILL-DOWN DO BI -->
+            <section id="bi-filter-bar" class="bi-filter-bar" aria-label="Filtros globais de período e categoria">
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <div class="bi-period-pills" role="group" aria-label="Período de análise">
+                        <button type="button" class="bi-period-btn" data-periodo="hoje">Hoje</button>
+                        <button type="button" class="bi-period-btn" data-periodo="7d">7 dias</button>
+                        <button type="button" class="bi-period-btn ativo" data-periodo="30d">30 dias</button>
+                        <button type="button" class="bi-period-btn" data-periodo="90d">90 dias</button>
+                        <button type="button" class="bi-period-btn" data-periodo="ano">12 meses</button>
+                        <button type="button" class="bi-period-btn" data-periodo="personalizado">Personalizado</button>
+                    </div>
+
+                    <div id="bi-custom-dates" class="bi-custom-dates oculto">
+                        <input id="bi-data-inicio" type="date" aria-label="Data inicial">
+                        <span>até</span>
+                        <input id="bi-data-fim" type="date" aria-label="Data final">
+                        <button id="btn-aplicar-datas" type="button" class="adm-btn adm-btn-coral adm-btn-sm">Aplicar</button>
+                    </div>
+
+                    <select id="bi-filtro-categoria" class="bi-select" aria-label="Filtrar por categoria">
+                        <option value="todas">Todas as Categorias</option>
+                    </select>
+
+                    <div id="bi-drill-chip" class="bi-drill-chip oculto">
+                        <i class="fa-solid fa-filter"></i>
+                        <span id="bi-drill-label">Categoria</span>
+                        <button id="btn-limpar-drill" type="button" title="Remover filtro drill-down"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                 </div>
 
-                <aside class="card formulario-card">
-                    <div class="card-topo">
-                        <h3>Formulario</h3>
-                        <button id="btn-limpar" class="btn btn-texto" type="button">
-                            <i class="fa-solid fa-eraser"></i>
-                            Limpar
-                        </button>
-                    </div>
-                    <form id="form-registro" class="form-registro"></form>
-                    <div class="acoes">
-                        <button id="btn-salvar" class="btn btn-primario" type="button">
-                            <i class="fa-solid fa-floppy-disk"></i>
-                            Salvar
-                        </button>
-                        <button id="btn-editar" class="btn btn-secundario" type="button">
-                            <i class="fa-solid fa-pen-to-square"></i>
-                            Editar
-                        </button>
-                        <button id="btn-deletar" class="btn btn-perigo" type="button">
-                            <i class="fa-solid fa-trash"></i>
-                            Deletar
-                        </button>
-                    </div>
-                </aside>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span id="bi-periodo-legenda" class="bi-period-caption">Comparando com período anterior equivalente</span>
+                </div>
             </section>
-        </main>
+
+            <main class="adm-content">
+                <!-- =========================================================
+                     1. VIEW: DASHBOARD EXECUTIVO (KPIs + INSIGHTS + VISÃO GERAL)
+                     ========================================================= -->
+                <section id="view-dashboard" class="adm-view ativa">
+                    <!-- 2.1 KPIs no topo (10 cards) -->
+                    <div id="bi-kpi-grid" class="bi-kpi-grid" aria-live="polite"></div>
+
+                    <!-- 2.6 Painel de Insights e Alertas Automáticos -->
+                    <article class="adm-card">
+                        <div class="adm-card-header">
+                            <div class="adm-card-title-wrap">
+                                <span class="adm-eyebrow">Motor de Regras SQL</span>
+                                <h3 class="adm-card-title">
+                                    <i class="fa-solid fa-wand-magic-sparkles" style="color:var(--adm-coral)"></i>
+                                    Insights e Alertas Acionáveis
+                                    <button type="button" class="bi-help" data-tooltip="Gerados automaticamente por consultas SQL comparando tendências de receita, cobertura de estoque na Curva A, anomalias de defeito pós-venda e LTV em risco.">?</button>
+                                </h3>
+                            </div>
+                            <div class="adm-card-actions">
+                                <button type="button" class="adm-btn adm-btn-outline adm-btn-sm" data-export-csv="insights">
+                                    <i class="fa-solid fa-file-csv"></i> CSV
+                                </button>
+                                <button type="button" class="adm-btn adm-btn-outline adm-btn-sm" data-export-pdf="Dashboard Executivo">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </button>
+                            </div>
+                        </div>
+                        <div id="bi-insights-container" class="bi-insights-grid"></div>
+                    </article>
+
+                    <!-- Resumo Gráfico Executivo com Drill-down -->
+                    <div class="bi-grid-main-side">
+                        <article class="adm-card adm-card-pure">
+                            <div class="adm-card-header">
+                                <div class="adm-card-title-wrap">
+                                    <span class="adm-eyebrow">Receita Líquida &amp; Tendência</span>
+                                    <h3 class="adm-card-title">
+                                        Evolução do Faturamento + Média Móvel (7d)
+                                        <button type="button" class="bi-help" data-tooltip="Fórmula: Receita Líquida diária (exclui cancelados/devolvidos e descontos) + AVG() OVER (ROWS BETWEEN 6 PRECEDING AND CURRENT ROW). Suaviza oscilações diárias.">?</button>
+                                    </h3>
+                                </div>
+                            </div>
+                            <div class="bi-chart-box">
+                                <canvas id="chart-dash-evolucao"></canvas>
+                            </div>
+                        </article>
+
+                        <article class="adm-card adm-card-pure">
+                            <div class="adm-card-header">
+                                <div class="adm-card-title-wrap">
+                                    <span class="adm-eyebrow">Clique numa barra para filtrar (Drill-down)</span>
+                                    <h3 class="adm-card-title">
+                                        Participação por Categoria
+                                        <button type="button" class="bi-help" data-tooltip="Fórmula: Receita da Categoria ÷ Receita Total × 100. Clique em qualquer barra para aplicar drill-down em todos os KPIs e gráficos.">?</button>
+                                    </h3>
+                                </div>
+                            </div>
+                            <div class="bi-chart-box">
+                                <canvas id="chart-dash-categorias"></canvas>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     2. VIEW: VENDAS E RECEITA (2.2)
+                     ========================================================= -->
+                <section id="view-vendas" class="adm-view">
+                    <article class="adm-card adm-card-pure">
+                        <div class="adm-card-header">
+                            <div class="adm-card-title-wrap">
+                                <span class="adm-eyebrow">Série Temporal</span>
+                                <h3 class="adm-card-title">
+                                    Faturamento Líquido, Margem Bruta e Média Móvel
+                                    <button type="button" class="bi-help" data-tooltip="Compare o faturamento líquido com a margem bruta (Receita Líquida - CMV) em visão diária, semanal ou mensal.">?</button>
+                                </h3>
+                            </div>
+                            <div class="adm-card-actions">
+                                <div id="vendas-granularidade-tabs" class="adm-subtabs">
+                                    <button type="button" class="adm-subtab ativo" data-gran="diaria">Diária</button>
+                                    <button type="button" class="adm-subtab" data-gran="semanal">Semanal</button>
+                                    <button type="button" class="adm-subtab" data-gran="mensal">Mensal</button>
+                                </div>
+                                <button type="button" class="adm-btn adm-btn-outline adm-btn-sm" data-export-csv="vendasEvolucao">
+                                    <i class="fa-solid fa-file-csv"></i> CSV
+                                </button>
+                                <button type="button" class="adm-btn adm-btn-outline adm-btn-sm" data-export-pdf="Relatório de Vendas e Receita">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </button>
+                            </div>
+                        </div>
+                        <div class="bi-chart-box tall">
+                            <canvas id="chart-vendas-principal"></canvas>
+                        </div>
+                    </article>
+
+                    <div class="bi-grid-2">
+                        <article class="adm-card adm-card-pure">
+                            <div class="adm-card-header">
+                                <div class="adm-card-title-wrap">
+                                    <span class="adm-eyebrow">Planejamento de Promoções</span>
+                                    <h3 class="adm-card-title">
+                                        Mapa de Calor: Dia da Semana × Hora
+                                        <button type="button" class="bi-help" data-tooltip="Agrupa pedidos válidos por EXTRACT(DOW) e EXTRACT(HOUR). Células mais escuras indicam horários de pico ideais para campanhas relâmpago.">?</button>
+                                    </h3>
+                                </div>
+                                <button type="button" class="adm-btn adm-btn-outline adm-btn-sm" data-export-csv="vendasHeatmap">
+                                    <i class="fa-solid fa-file-csv"></i> CSV
+                                </button>
+                            </div>
+                            <div id="vendas-heatmap-container" class="bi-heatmap-wrap"></div>
+                        </article>
+
+                        <article class="adm-card adm-card-pure">
+                            <div class="adm-card-header">
+                                <div class="adm-card-title-wrap">
+                                    <span class="adm-eyebrow">Histórico 15 Meses + Forecast</span>
+                                    <h3 class="adm-card-title">
+                                        Sazonalidade Mensal &amp; Projeção (Estimativa)
+                                        <button type="button" class="bi-help" data-tooltip="Exibe a curva histórica mensal (picos de Black Friday e Natal) e projeta o próximo mês combinando Regressão Linear + Média Móvel Ponderada de 3 meses. Valor estimado.">?</button>
+                                    </h3>
+                                </div>
+                                <span id="badge-projecao-mes" class="adm-badge informativo">Estimativa</span>
+                            </div>
+                            <div class="bi-chart-box">
+                                <canvas id="chart-vendas-sazonalidade"></canvas>
+                            </div>
+                        </article>
+                    </div>
+
+                    <article class="adm-card adm-card-pure">
+                        <div class="adm-card-header">
+                            <div class="adm-card-title-wrap">
+                                <span class="adm-eyebrow">Drill-down por Mix de Produtos</span>
+                                <h3 class="adm-card-title">Desempenho por Categoria e Top Subcategorias</h3>
+                            </div>
+                            <button type="button" class="adm-btn adm-btn-outline adm-btn-sm" data-export-csv="vendasSubcategorias">
+                                <i class="fa-solid fa-file-csv"></i> Exportar Subcategorias
+                            </button>
+                        </div>
+                        <div class="bi-grid-2">
+                            <div class="bi-chart-box">
+                                <canvas id="chart-vendas-subcategorias"></canvas>
+                            </div>
+                            <div id="tabela-vendas-categorias" class="adm-table-scroll"></div>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- =========================================================
+                     3. VIEW: ESTOQUE, CURVA ABC & MARKET BASKET (2.3)
+                     ========================================================= -->
+                <section id="view-estoque" class="adm-view">
+                    <div id="estoque-abc-cards" class="bi-grid-3"></div>
+
+                    <div class="bi-grid-main-side">
+                        <article class="adm-card adm-card-pure">
+                            <div class="adm-card-header">
+                                <div class="adm-card-title-wrap">
+                                    <span class="adm-eyebrow">Princípio de Pareto (80 / 15 / 5)</span>
+                                    <h3 class="adm-card-title">
+                                        Gráfico de Pareto — Curva ABC de Receita
+                                        <button type="button" class="bi-help" data-tooltip="Classe A: produtos que somam até 80% da receita acumulada. Classe B: próximos 15%. Classe C: últimos 5%. Nunca deixe faltar estoque na Classe A.">?</button>
+                                    </h3>
+                                </div>
+                                <div class="adm-card-actions">
+                                    <button type="button" class="adm-btn adm-btn-outline adm-btn-sm" data-export-csv="paretoAbc">
+                                        <i class="fa-solid fa-file-csv"></i> CSV
+                                    </button>
+                                    <button type="button" class="adm-btn adm-btn-outline adm-btn-sm" data-export-pdf="Relatório de Estoque e Curva ABC">
+                                        <i class="fa-solid fa-file-pdf"></i> PDF
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="bi-chart-box">
+                                <canvas id="chart-estoque-pareto"></canvas>
+                            </div>
+                        </article>
+
+                        <article class="adm-card adm-card-pure">
+                            <div class="adm-card-header">
+                                <div class="adm-card-title-wrap">
+                                    <span class="adm-eyebrow">Rankings de Performance</span>
+                                    <h3 class="adm-card-title">Top 10 Produtos no Período</h3>
+                                </div>
+                                <div id="top-produtos-tabs" class="adm-subtabs">
+                                    <button type="button" class="adm-subtab ativo" data-top="topReceita">Receita</button>
+                                    <button type="button" class="adm-subtab" data-top="topQuantidade">Qtd</button>
+                                    <button type="button" class="adm-subtab" data-top="topMargem">Margem</button>
+                                </div>
+                            </div>
+                            <div class="bi-chart-box">
+                                <canvas id="chart-top-produtos"></canvas>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- Alerta de Ruptura Iminente (< 7 dias) com ação rápida de reposição -->
+                    <article class="adm-card adm-card-pure">
+                        <div class="adm-card-header">
+                            <div class="adm-card-title-wrap">
+                                <span class="adm-eyebrow">Ação Imediata de Compras</span>
+                                <h3 class="adm-card-title">
+                                    Alerta de Ruptura Iminente (Cobertura &lt; 7 dias) &amp; Sugestão de Reposição
+                                    <button type="button" class="bi-help" data-tooltip="Cobertura = Estoque Atual ÷ Média Diária de Vendas (90d). Sugestão de Reposição calcula a compra necessária para 30 dias de cobertura.">?</button>
+                                </h3>
+                            </div>
+                            <button type="button" class="adm-btn adm-btn-outline adm-btn-sm" data-export-csv="ruptura">
+                                <i class="fa-solid fa-file-csv"></i> Exportar Lista de Compra
+                            </button>
+                        </div>
+                        <div id="tabela-ruptura-container" class="adm-table-scroll"></div>
+                    </article>
+
+                    <div class="bi-grid-2">
+                        <!-- Estoque Parado e Capital Imobilizado -->
+                        <article class="adm-card adm-card-pure">
+                            <div class="adm-card-header">
+                                <div class="adm-card-title-wrap">
+                                    <span class="adm-eyebrow">Capital de Giro Travado</span>
+                                    <h3 class="adm-card-title">
+                                        Estoque Parado &amp; Capital Imobilizado
+                                        <button type="button" class="bi-help" data-tooltip="Capital Imobilizado = Estoque Atual × Custo Unitário para itens sem venda há X dias. Útil para planejar queima de estoque.">?</button>
+                                    </h3>
+                                </div>
+                                <div class="adm-card-actions">
+                                    <select id="select-dias-parado" class="bi-select">
+                                        <option value="30">Sem venda há 30+ dias</option>
+                                        <option value="60" selected>Sem venda há 60+ dias</option>
+                                        <option value="90">Sem venda há 90+ dias</option>
+                                    </select>
+                                    <button type="button" class="adm-btn adm-btn-outline adm-btn-sm" data-export-csv="estoqueParado">
+                                        <i class="fa-solid fa-file-csv"></i> CSV
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="resumo-estoque-parado" style="margin-bottom:12px; font-size:13px; color:var(--adm-text-secondary); font-weight:600;"></div>
+                            <div id="tabela-estoque-parado" class="adm-table-scroll"></div>
+                        </article>
+
+                        <!-- Market Basket (Cross-sell) -->
+                        <article class="adm-card adm-card-pure">
+                            <div class="adm-card-header">
+                                <div class="adm-card-title-wrap">
+                                    <span class="adm-eyebrow">Cross-Sell &amp; Combos</span>
+                                    <h3 class="adm-card-title">
+                                        Market Basket (Comprados Juntos)
+                                        <button type="button" class="bi-help" data-tooltip="Suporte: % de pedidos com o par A+B. Confiança A→B: % de compradores de A que também levam B. Lift > 1 indica associação real acima do acaso.">?</button>
+                                    </h3>
+                                </div>
+                                <button type="button" class="adm-btn adm-btn-outline adm-btn-sm" data-export-csv="marketBasket">
+                                    <i class="fa-solid fa-file-csv"></i> CSV
+                                </button>
+                            </div>
+                            <div id="tabela-market-basket" class="adm-table-scroll"></div>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     4. VIEW: CLIENTES, RFM, LTV/CAC & COORTE + CRUD (2.4)
+                     ========================================================= -->
+                <section id="view-clientes" class="adm-view">
+                    <!-- Calculadora Editável LTV / CAC -->
+                    <div class="bi-cac-bar">
+                        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                            <div>
+                                <span class="adm-eyebrow">Saúde de Aquisição</span>
+                                <strong style="display:block; font-size:15px; color:var(--adm-navy);">Relação LTV / CAC</strong>
+                            </div>
+                            <label style="font-size:12.5px; font-weight:700; color:var(--adm-text-secondary); display:inline-flex; align-items:center; gap:8px;">
+                                CAC Médio Estimado (R$):
+                                <input id="input-cac-valor" type="number" min="1" step="10" value="180" class="adm-input" style="width:110px; font-weight:800;">
+                            </label>
+                            <button type="button" class="bi-help" data-tooltip="LTV (Lifetime Value) é a receita líquida acumulada média por cliente. Dividido pelo CAC (Custo de Aquisição de Cliente), valores acima de 3.0x indicam crescimento saudável.">?</button>
+                        </div>
+                        <div class="bi-cac-metrics">
+                            <div class="bi-cac-stat">
+                                <span>LTV Médio Global</span>
+                                <strong id="stat-ltv-medio">R$ 0,00</strong>
+                            </div>
+                            <div class="bi-cac-stat">
+                                <span>Índice LTV / CAC</span>
+                                <strong id="stat-ltv-cac-ratio">0,0x</strong>
+                            </div>
+                            <div class="bi-cac-stat">
+                                <span>Inativos &gt; 90 dias</span>
+                                <strong id="stat-clientes-inativos">0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bi-grid-2">
+                        <article class="adm-card adm-card-pure">
+                            <div class="adm-card-header">
+                                <div class="adm-card-title-wrap">
+                                    <span class="adm-eyebrow">Quintis SQL via NTILE(5)</span>
+                                    <h3 class="adm-card-title">
+                                        Segmentação RFM (Recência, Frequência, Valor)
+                                        <button type="button" class="bi-help" data-tooltip="Classifica clientes de 1 a 5 em Recência (R), Frequência (F) e Valor Monetário (M) via NTILE(5). Clique num segmento para filtrar a tabela exportável.">?</button>
+                                    </h3>
+                                </div>
+                                <div class="adm-card-actions">
+                                    <button type="button" class="adm-btn adm-btn-outline adm-btn-sm" data-export-csv="rfmSegmentos">
+                                        <i class="fa-solid fa-file-csv"></i> CSV
+                                    </button>
+                                    <button type="button" class="adm-btn adm-btn-outline adm-btn-sm" data-export-pdf="Análise RFM e Coorte de Clientes">
+                                        <i class="fa-solid fa-file-pdf"></i> PDF
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="bi-chart-box compact">
+                                <canvas id="chart-clientes-rfm"></canvas>
+                            </div>
+                            <div id="tabela-resumo-rfm" class="adm-table-scroll" style="margin-top:12px;"></div>
+                        </article>
+
+                        <article class="adm-card adm-card-pure">
+                            <div class="adm-card-header">
+                                <div class="adm-card-title-wrap">
+                                    <span class="adm-eyebrow">Retenção Longitudinal</span>
+                                    <h3 class="adm-card-title">
+                                        Análise de Coorte Mensal (% Retenção)
+                                        <button type="button" class="bi-help" data-tooltip="Agrupa clientes pelo mês da 1ª compra (M0 = 100%) e mede quantos voltaram a comprar nos meses seguintes (M+1, M+2...).">?</button>
+                                    </h3>
+                                </div>
+                                <button type="button" class="adm-btn adm-btn-outline adm-btn-sm" data-export-csv="coorteMensal">
+                                    <i class="fa-solid fa-file-csv"></i> CSV
+                                </button>
+                            </div>
+                            <div id="coorte-heatmap-container" class="bi-heatmap-wrap"></div>
+                        </article>
+                    </div>
+
+                    <!-- Tabela RFM Exportável por Segmento + Inativos > 90d -->
+                    <article class="adm-card adm-card-pure">
+                        <div class="adm-card-header">
+                            <div class="adm-card-title-wrap">
+                                <span class="adm-eyebrow">Base Acionável para CRM</span>
+                                <h3 class="adm-card-title">Clientes por Segmento RFM, Top LTV e Inativos (&gt; 90 dias)</h3>
+                            </div>
+                            <div class="adm-card-actions">
+                                <select id="filtro-segmento-rfm" class="bi-select">
+                                    <option value="todos">Todos os Segmentos RFM</option>
+                                    <option value="Campeões">Campeões</option>
+                                    <option value="Leais">Leais</option>
+                                    <option value="Em risco">Em risco</option>
+                                    <option value="Hibernando">Hibernando</option>
+                                    <option value="Novos">Novos</option>
+                                    <option value="INATIVOS_90D">Sem compra há +90 dias</option>
+                                </select>
+                                <button type="button" class="adm-btn adm-btn-coral adm-btn-sm" data-export-csv="clientesRfmLista">
+                                    <i class="fa-solid fa-download"></i> Exportar Segmento CSV
+                                </button>
+                            </div>
+                        </div>
+                        <div id="tabela-clientes-rfm" class="adm-table-scroll"></div>
+                    </article>
+
+                    <!-- Gestão CRUD de Clientes preservada -->
+                    <div id="crud-anchor-cliente"></div>
+                </section>
+
+                <!-- =========================================================
+                     5. VIEW: SUPORTE, PÓS-VENDA & CLUSTERS SEMÂNTICOS (2.5)
+                     ========================================================= -->
+                <section id="view-suporte" class="adm-view">
+                    <div id="suporte-sla-cards" class="bi-kpi-grid"></div>
+
+                    <div class="bi-grid-2">
+                        <article class="adm-card adm-card-pure">
+                            <div class="adm-card-header">
+                                <div class="adm-card-title-wrap">
+                                    <span class="adm-eyebrow">Agrupamento Vetorial (pgvector 384d)</span>
+                                    <h3 class="adm-card-title">
+                                        Temas Mais Frequentes &amp; Coesão Semântica
+                                        <button type="button" class="bi-help" data-tooltip="Agrupa chamados por tópico e calcula a similaridade média de cosseno (1 - (embedding <=> âncora)) no PostgreSQL via extensão pgvector.">?</button>
+                                    </h3>
+                                </div>
+                                <div class="adm-card-actions">
+                                    <button type="button" class="adm-btn adm-btn-outline adm-btn-sm" data-export-csv="suporteTemas">
+                                        <i class="fa-solid fa-file-csv"></i> CSV
+                                    </button>
+                                    <button type="button" class="adm-btn adm-btn-outline adm-btn-sm" data-export-pdf="Relatório de Pós-Venda e Suporte">
+                                        <i class="fa-solid fa-file-pdf"></i> PDF
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="bi-chart-box">
+                                <canvas id="chart-suporte-temas"></canvas>
+                            </div>
+                        </article>
+
+                        <article class="adm-card adm-card-pure">
+                            <div class="adm-card-header">
+                                <div class="adm-card-title-wrap">
+                                    <span class="adm-eyebrow">Qualidade × Perda de Receita</span>
+                                    <h3 class="adm-card-title">
+                                        Correlação: Taxa de Defeito × Cancelamentos/Devoluções
+                                        <button type="button" class="bi-help" data-tooltip="Cada ponto é um produto vendido: eixo X = Taxa de Defeito (chamados ÷ unidades vendidas), eixo Y = % de pedidos cancelados/devolvidos. Calcula r de Pearson via SQL CORR().">?</button>
+                                    </h3>
+                                </div>
+                                <span id="badge-pearson-suporte" class="adm-badge informativo">r = 0.00</span>
+                            </div>
+                            <div class="bi-chart-box">
+                                <canvas id="chart-suporte-correlacao"></canvas>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div class="bi-grid-2">
+                        <article class="adm-card adm-card-pure">
+                            <div class="adm-card-header">
+                                <div class="adm-card-title-wrap">
+                                    <span class="adm-eyebrow">Volume Operacional</span>
+                                    <h3 class="adm-card-title">Chamados por Categoria &amp; Prioridade</h3>
+                                </div>
+                            </div>
+                            <div class="bi-chart-box compact">
+                                <canvas id="chart-suporte-categorias"></canvas>
+                            </div>
+                        </article>
+
+                        <article class="adm-card adm-card-pure">
+                            <div class="adm-card-header">
+                                <div class="adm-card-title-wrap">
+                                    <span class="adm-eyebrow">Auditoria de Fornecedores</span>
+                                    <h3 class="adm-card-title">
+                                        Produtos Críticos por Taxa de Defeito
+                                        <button type="button" class="bi-help" data-tooltip="Taxa de Defeito = Total de Chamados do Produto ÷ Unidades Vendidas × 100.">?</button>
+                                    </h3>
+                                </div>
+                                <button type="button" class="adm-btn adm-btn-outline adm-btn-sm" data-export-csv="suporteDefeitos">
+                                    <i class="fa-solid fa-file-csv"></i> CSV
+                                </button>
+                            </div>
+                            <div id="tabela-suporte-defeitos" class="adm-table-scroll"></div>
+                        </article>
+                    </div>
+
+                    <!-- Fila Operacional de Chamados de Suporte -->
+                    <article class="adm-card adm-card-pure">
+                        <div class="adm-card-header">
+                            <div class="adm-card-title-wrap">
+                                <span class="adm-eyebrow">Atendimento &amp; Triagem</span>
+                                <h3 class="adm-card-title">Fila de Chamados de Suporte (Atualização Rápida de Status/SLA)</h3>
+                            </div>
+                            <div class="adm-card-actions">
+                                <select id="filtro-status-chamado" class="bi-select">
+                                    <option value="">Todos os Status</option>
+                                    <option value="ABERTO">Aberto</option>
+                                    <option value="EM_ANDAMENTO">Em andamento</option>
+                                    <option value="AGUARDANDO_CLIENTE">Aguardando cliente</option>
+                                    <option value="RESOLVIDO">Resolvido</option>
+                                    <option value="FECHADO">Fechado</option>
+                                </select>
+                                <select id="filtro-prio-chamado" class="bi-select">
+                                    <option value="">Todas as Prioridades</option>
+                                    <option value="URGENTE">Urgente</option>
+                                    <option value="ALTA">Alta</option>
+                                    <option value="MEDIA">Média</option>
+                                    <option value="BAIXA">Baixa</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="tabela-fila-chamados" class="adm-table-scroll"></div>
+                    </article>
+                </section>
+
+                <!-- =========================================================
+                     6. VIEWS CRUD OPERACIONAIS (PRODUTOS, PEDIDOS, FORNECEDORES, CUSTOS)
+                     ========================================================= -->
+                <section id="view-produtos" class="adm-view">
+                    <div id="crud-anchor-produto"></div>
+                </section>
+
+                <section id="view-pedidos" class="adm-view">
+                    <div id="crud-anchor-pedido"></div>
+                </section>
+
+                <section id="view-fornecedores" class="adm-view">
+                    <div id="crud-anchor-fornecedor"></div>
+                </section>
+
+                <section id="view-custos" class="adm-view">
+                    <div id="crud-anchor-custo_produto"></div>
+                </section>
+
+                <!-- =========================================================
+                     7. VIEW: CENTRAL DE RELATÓRIOS & EXPORTAÇÃO (CSV / PDF)
+                     ========================================================= -->
+                <section id="view-relatorios" class="adm-view">
+                    <article class="adm-card adm-card-pure">
+                        <div class="adm-card-header">
+                            <div class="adm-card-title-wrap">
+                                <span class="adm-eyebrow">Extração de Dados para Contabilidade, Compras e CRM</span>
+                                <h3 class="adm-card-title">Central de Relatórios Executivos (CSV &amp; PDF)</h3>
+                            </div>
+                            <button type="button" class="adm-btn adm-btn-coral" data-export-pdf="Relatório Gerencial Consolidado Smart-Base">
+                                <i class="fa-solid fa-print"></i> Imprimir / Salvar PDF Consolidado
+                            </button>
+                        </div>
+
+                        <div class="bi-grid-3">
+                            <div class="adm-card">
+                                <span class="adm-eyebrow">Financeiro &amp; Comercial</span>
+                                <h4 style="margin:4px 0 8px; color:var(--adm-navy);">Evolução de Vendas e Margem</h4>
+                                <p style="font-size:12.5px; color:var(--adm-text-secondary); margin:0 0 14px;">Série diária/mensal com receita bruta, líquida, margem bruta e média móvel de 7 dias no período selecionado.</p>
+                                <button type="button" class="adm-btn adm-btn-navy adm-btn-sm" data-export-csv="vendasEvolucao">
+                                    <i class="fa-solid fa-file-csv"></i> Baixar CSV de Vendas
+                                </button>
+                            </div>
+
+                            <div class="adm-card">
+                                <span class="adm-eyebrow">Compras &amp; Supply Chain</span>
+                                <h4 style="margin:4px 0 8px; color:var(--adm-navy);">Curva ABC &amp; Ruptura Iminente</h4>
+                                <p style="font-size:12.5px; color:var(--adm-text-secondary); margin:0 0 14px;">Classificação Pareto (80/15/5), cobertura em dias e sugestão automática de compra para 30 dias.</p>
+                                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                    <button type="button" class="adm-btn adm-btn-navy adm-btn-sm" data-export-csv="paretoAbc"><i class="fa-solid fa-file-csv"></i> Curva ABC</button>
+                                    <button type="button" class="adm-btn adm-btn-coral adm-btn-sm" data-export-csv="ruptura"><i class="fa-solid fa-triangle-exclamation"></i> Rupturas</button>
+                                </div>
+                            </div>
+
+                            <div class="adm-card">
+                                <span class="adm-eyebrow">Capital de Giro</span>
+                                <h4 style="margin:4px 0 8px; color:var(--adm-navy);">Estoque Parado &amp; Market Basket</h4>
+                                <p style="font-size:12.5px; color:var(--adm-text-secondary); margin:0 0 14px;">SKUs sem giro com capital imobilizado em R$ e pares de produtos com alto Lift para montar kits.</p>
+                                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                    <button type="button" class="adm-btn adm-btn-navy adm-btn-sm" data-export-csv="estoqueParado"><i class="fa-solid fa-file-csv"></i> Parados</button>
+                                    <button type="button" class="adm-btn adm-btn-outline adm-btn-sm" data-export-csv="marketBasket"><i class="fa-solid fa-link"></i> Combos</button>
+                                </div>
+                            </div>
+
+                            <div class="adm-card">
+                                <span class="adm-eyebrow">CRM &amp; Retenção</span>
+                                <h4 style="margin:4px 0 8px; color:var(--adm-navy);">Base RFM &amp; Clientes em Risco</h4>
+                                <p style="font-size:12.5px; color:var(--adm-text-secondary); margin:0 0 14px;">Lista completa de clientes pontuados via NTILE(5) com LTV, ticket médio e dias sem comprar.</p>
+                                <button type="button" class="adm-btn adm-btn-navy adm-btn-sm" data-export-csv="clientesRfmLista">
+                                    <i class="fa-solid fa-file-csv"></i> Baixar Base RFM
+                                </button>
+                            </div>
+
+                            <div class="adm-card">
+                                <span class="adm-eyebrow">Retenção Longitudinal</span>
+                                <h4 style="margin:4px 0 8px; color:var(--adm-navy);">Matriz de Coorte Mensal</h4>
+                                <p style="font-size:12.5px; color:var(--adm-text-secondary); margin:0 0 14px;">Taxa de recompra mês a mês desde a safra de aquisição de cada grupo de clientes.</p>
+                                <button type="button" class="adm-btn adm-btn-navy adm-btn-sm" data-export-csv="coorteMensal">
+                                    <i class="fa-solid fa-file-csv"></i> Baixar Coortes
+                                </button>
+                            </div>
+
+                            <div class="adm-card">
+                                <span class="adm-eyebrow">Qualidade &amp; Pós-Venda</span>
+                                <h4 style="margin:4px 0 8px; color:var(--adm-navy);">Taxa de Defeito &amp; Temas</h4>
+                                <p style="font-size:12.5px; color:var(--adm-text-secondary); margin:0 0 14px;">Ranking de produtos com maior índice de chamados por venda e agrupamento semântico pgvector.</p>
+                                <button type="button" class="adm-btn adm-btn-navy adm-btn-sm" data-export-csv="suporteDefeitos">
+                                    <i class="fa-solid fa-file-csv"></i> Baixar Auditoria
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- CONTAINER COMPARTILHADO DO MOTOR CRUD (movido dinamicamente para a aba CRUD ativa) -->
+                <div id="shared-crud-workspace" class="oculto">
+                    <div class="adm-crud-grid">
+                        <article class="adm-card adm-card-pure">
+                            <div class="adm-card-header">
+                                <div class="adm-card-title-wrap">
+                                    <span class="adm-eyebrow">Gestão de Registros</span>
+                                    <h3 id="titulo-tabela" class="adm-card-title">Registros</h3>
+                                </div>
+                                <div class="adm-card-actions">
+                                    <span id="total-registros" class="adm-badge informativo">0 itens</span>
+                                    <button id="btn-exportar-crud" class="adm-btn adm-btn-outline adm-btn-sm" type="button">
+                                        <i class="fa-solid fa-file-csv"></i> CSV
+                                    </button>
+                                    <button id="btn-atualizar" class="adm-btn adm-btn-outline adm-btn-sm" type="button">
+                                        <i class="fa-solid fa-rotate"></i> Atualizar
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="adm-table-toolbar">
+                                <div class="adm-table-filters">
+                                    <input id="campo-busca" class="adm-input" type="search" placeholder="Pesquisar registros..." style="min-width:230px; flex:1;">
+                                    <select id="filtro-extra-crud" class="adm-select oculto"></select>
+                                    <button id="btn-limpar-busca" class="adm-btn adm-btn-outline adm-btn-sm" type="button">
+                                        <i class="fa-solid fa-xmark"></i> Limpar
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="mensagem" class=" oculto" style="margin-bottom:12px;"></div>
+
+                            <div class="adm-table-scroll">
+                                <table class="adm-table">
+                                    <thead id="cabecalho-tabela"></thead>
+                                    <tbody id="corpo-tabela"></tbody>
+                                </table>
+                            </div>
+
+                            <div class="adm-pagination">
+                                <span id="crud-paginacao-info">Mostrando 0 de 0</span>
+                                <div class="adm-page-controls">
+                                    <button id="btn-pag-ant" type="button" class="adm-btn adm-btn-outline adm-btn-sm">Anterior</button>
+                                    <span id="crud-pag-atual" style="font-weight:800; padding:0 8px; color:var(--adm-navy);">1 / 1</span>
+                                    <button id="btn-pag-prox" type="button" class="adm-btn adm-btn-outline adm-btn-sm">Próxima</button>
+                                </div>
+                            </div>
+                        </article>
+
+                        <aside class="adm-card adm-card-pure">
+                            <div class="adm-card-header">
+                                <div class="adm-card-title-wrap">
+                                    <span class="adm-eyebrow">Edição &amp; Cadastro</span>
+                                    <h3 class="adm-card-title">Formulário</h3>
+                                </div>
+                                <button id="btn-limpar" class="adm-btn adm-btn-outline adm-btn-sm" type="button">
+                                    <i class="fa-solid fa-eraser"></i> Limpar
+                                </button>
+                            </div>
+                            <form id="form-registro" class="adm-form" novalidate></form>
+                            <div class="adm-form-actions">
+                                <button id="btn-salvar" class="adm-btn adm-btn-coral" type="button">
+                                    <i class="fa-solid fa-floppy-disk"></i> Salvar
+                                </button>
+                                <button id="btn-editar" class="adm-btn adm-btn-navy" type="button">
+                                    <i class="fa-solid fa-pen-to-square"></i> Editar
+                                </button>
+                                <button id="btn-deletar" class="adm-btn adm-btn-danger span-2" type="button">
+                                    <i class="fa-solid fa-trash"></i> Deletar Selecionado
+                                </button>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+            </main>
+        </div>
     </div>
 
-    <script src="script.js?v=7"></script>
+    <!-- TOAST COM FEEDBACK ANIMADO LOTTIE -->
+    <div id="adm-toast" class="adm-toast oculto" role="status" aria-live="polite">
+        <div id="adm-toast-lottie" class="adm-toast-lottie"></div>
+        <div>
+            <strong id="adm-toast-titulo" style="display:block; font-size:13px;">Ação concluída</strong>
+            <span id="adm-toast-texto" style="font-size:12px; color:var(--adm-text-on-navy-muted);"></span>
+        </div>
+    </div>
+
+    <!-- Bibliotecas Web: Chart.js, GSAP 3 e Lottie-Web -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+    <script src="script.js?v=8"></script>
+    <script src="admin-bi.js?v=1"></script>
 </body>
 </html>
-
-
-
