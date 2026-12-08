@@ -14,6 +14,9 @@ public class Pedido {
     private int idCliente;
     private LocalDate data;
     private BigDecimal total = BigDecimal.ZERO;
+    private BigDecimal desconto = BigDecimal.ZERO;
+    private String status;
+    private LocalDate prazoEntrega;
     private List<ItemPedido> itens = new ArrayList<>();
 
     public Pedido() {
@@ -54,6 +57,30 @@ public class Pedido {
 
     public void setTotal(BigDecimal total) {
         this.total = total;
+    }
+
+    public BigDecimal getDesconto() {
+        return desconto;
+    }
+
+    public void setDesconto(BigDecimal desconto) {
+        this.desconto = desconto;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public LocalDate getPrazoEntrega() {
+        return prazoEntrega;
+    }
+
+    public void setPrazoEntrega(LocalDate prazoEntrega) {
+        this.prazoEntrega = prazoEntrega;
     }
 
     public List<ItemPedido> getItens() {

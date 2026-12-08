@@ -17,13 +17,18 @@ public class PedidoDAO implements CrudDAO<Pedido> {
 
     @Override
     public void inserir(Pedido pedido) throws SQLException {
-        String sql = "INSERT INTO pedido (id_usuario, data, total) VALUES (?, ?, ?)";
+        String status = (pedido.getStatus() == null || pedido.getStatus().isBlank()) ? "PENDENTE" : pedido.getStatus().trim().toUpperCase();
+        String sql = "INSERT INTO pedido (id_usuario, data, total, desconto, status, prazo_entrega) VALUES (?, ?, ?, ?, ?::status_pedido, ?)";
 
         try (Connection conn = ConnectionFactory.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setInt(1, pedido.getIdCliente());
-            stmt.setDate(2, pedido.getData() == null ? null : Date.valueOf(pedido.getData()));
+            Date dt = pedido.getData() == null ? Date.valueOf(java.time.LocalDate.now()) : Date.valueOf(pedido.getData());
+            stmt.setDate(2, dt);
             stmt.setBigDecimal(3, pedido.getTotal());
+            stmt.setBigDecimal(4, pedido.getDesconto() != null ? pedido.getDesconto() : java.math.BigDecimal.ZERO);
+            stmt.setString(5, status);
+            stmt.setDate(6, pedido.getPrazoEntrega() != null ? Date.valueOf(pedido.getPrazoEntrega()) : Date.valueOf(dt.toLocalDate().plusDays(7)));
             stmt.executeUpdate();
 
             try (ResultSet rs = stmt.getGeneratedKeys()) {
@@ -58,7 +63,7 @@ public class PedidoDAO implements CrudDAO<Pedido> {
 
     @Override
     public Pedido buscarPorId(int id) throws SQLException {
-        String sql = "SELECT id, id_usuario, data, total FROM pedido WHERE id = ?";
+        String sql = "SELECT id, id_usuario, data, total, COALESCE(desconto, 0) AS desconto, status::text AS status, prazo_entrega FROM pedido WHERE id = ?";
 
         try (Connection conn = ConnectionFactory.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -75,7 +80,7 @@ public class PedidoDAO implements CrudDAO<Pedido> {
 
     @Override
     public java.util.List<Pedido> listarTodos() throws SQLException {
-        String sql = "SELECT id, id_usuario, data, total FROM pedido ORDER BY id";
+        String sql = "SELECT id, id_usuario, data, total, COALESCE(desconto, 0) AS desconto, status::text AS status, prazo_entrega FROM pedido ORDER BY id DESC";
         java.util.List<Pedido> pedidos = new java.util.ArrayList<>();
 
         try (Connection conn = ConnectionFactory.getConnection();
@@ -91,14 +96,28 @@ public class PedidoDAO implements CrudDAO<Pedido> {
 
     @Override
     public boolean atualizar(Pedido pedido) throws SQLException {
-        String sql = "UPDATE pedido SET id_usuario = ?, data = ?, total = ? WHERE id = ?";
+        String sql = """
+                UPDATE pedido
+                SET id_usuario = ?,
+                    data = ?,
+                    total = ?,
+                    desconto = COALESCE(?, desconto, 0),
+                    status = COALESCE(?::status_pedido, status)
+                WHERE id = ?
+                """;
 
         try (Connection conn = ConnectionFactory.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, pedido.getIdCliente());
             stmt.setDate(2, pedido.getData() == null ? null : Date.valueOf(pedido.getData()));
             stmt.setBigDecimal(3, pedido.getTotal());
-            stmt.setInt(4, pedido.getId());
+            stmt.setBigDecimal(4, pedido.getDesconto());
+            if (pedido.getStatus() != null && !pedido.getStatus().isBlank()) {
+                stmt.setString(5, pedido.getStatus().trim().toUpperCase());
+            } else {
+                stmt.setNull(5, java.sql.Types.VARCHAR);
+            }
+            stmt.setInt(6, pedido.getId());
             return stmt.executeUpdate() > 0;
         }
     }
@@ -217,6 +236,12 @@ public class PedidoDAO implements CrudDAO<Pedido> {
             pedido.setData(data.toLocalDate());
         }
         pedido.setTotal(rs.getBigDecimal("total"));
+        pedido.setDesconto(rs.getBigDecimal("desconto"));
+        pedido.setStatus(rs.getString("status"));
+        Date prazo = rs.getDate("prazo_entrega");
+        if (prazo != null) {
+            pedido.setPrazoEntrega(prazo.toLocalDate());
+        }
         return pedido;
     }
 }

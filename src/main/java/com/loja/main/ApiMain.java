@@ -2,6 +2,7 @@ package com.loja.main;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.loja.api.BiController;
 import com.loja.api.CheckoutController;
 import com.loja.api.LocalDateAdapter;
 import com.loja.api.ResourceController;
@@ -47,6 +48,7 @@ public class ApiMain {
         new ResourceController<>("/api/item_pedido", new ItemPedidoDAO(), ItemPedido.class, gson, ItemPedido::setId).registrarRotas();
         new ResourceController<>("/api/pedido", new PedidoDAO(), Pedido.class, gson, Pedido::setId).registrarRotas();
         new CheckoutController(gson).registrarRotas();
+        new BiController(gson).registrarRotas();
 
         System.out.println("API do Gestão Loja iniciada em http://localhost:7000");
     }
@@ -68,9 +70,9 @@ public class ApiMain {
         before((req, res) -> {
             res.header("Access-Control-Allow-Origin", "*");
             res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-            res.header("Access-Control-Allow-Headers", "Content-Type");
+            res.header("Access-Control-Allow-Headers", "Content-Type, X-User-Role");
         });
 
-        after((req, res) -> res.type("application/json"));
+        after("/api/*", (req, res) -> res.type("application/json"));
     }
 }
